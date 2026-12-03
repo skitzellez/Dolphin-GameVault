@@ -12,6 +12,7 @@
 #include <fmt/format.h>
 
 #include "Common/FileUtil.h"
+#include "Common/GvBuiltinSys.h"
 #include "Common/IOFile.h"
 #include "Common/Logging/Log.h"
 
@@ -50,7 +51,7 @@ std::vector<u8> s_jpeg;
 
 void LoadPicture()
 {
-  const std::string path = File::GetSysDirectory() + "Resources/default_camera_feed.jpg";
+  const std::string path = GvSysPath("Resources/default_camera_feed.jpg");
   File::IOFile file(path, "rb");
   s_jpeg.assign(file.IsOpen() ? file.GetSize() : 0, 0);
   if (s_jpeg.empty() || !file.ReadBytes(s_jpeg.data(), s_jpeg.size()))

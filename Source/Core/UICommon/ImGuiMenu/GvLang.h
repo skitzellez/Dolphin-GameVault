@@ -16,6 +16,7 @@
 #include <unordered_map>
 
 #include "Common/FileUtil.h"
+#include "Common/GvBuiltinSys.h"
 
 namespace GvLang
 {
@@ -39,7 +40,7 @@ inline const std::unordered_map<std::string, std::string>& Table()
   std::call_once(once, [] {
     if (Code() == "en")
       return;
-    std::ifstream f(File::GetSysDirectory() + "GameVault/lang/" + Code() + ".txt", std::ios::binary);
+    std::ifstream f(GvSysPath("GameVault/lang/" + Code() + ".txt"), std::ios::binary);
     std::string line;
     while (std::getline(f, line))
     {
