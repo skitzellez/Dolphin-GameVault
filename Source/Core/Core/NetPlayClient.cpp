@@ -2512,7 +2512,7 @@ void NetPlayClient::SendGameStatus()
     }
   }
 
-  packet << result;
+  packet << static_cast<u32>(result);
   Send(packet);
 }
 
