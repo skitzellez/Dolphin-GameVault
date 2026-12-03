@@ -239,6 +239,20 @@ void ClearMessages()
   s_messages.clear();
 }
 
+// test switch (DolphinWinRT menu-test.txt): the tab to show when the menu opens by itself
+static std::string s_gv_select_tab;
+void GvSelectMenuTab(const std::string& tab)
+{
+  s_gv_select_tab = tab;
+}
+static ImGuiTabItemFlags GvTabFlags(const char* tab)
+{
+  if (s_gv_select_tab != tab)
+    return 0;
+  s_gv_select_tab.clear();
+  return ImGuiTabItemFlags_SetSelected;
+}
+
 void DrawInGameMenu()
 {
   if (!s_show_menu)
@@ -256,7 +270,7 @@ void DrawInGameMenu()
     {
 #ifdef WINRT_XBOX
       // todo - make the host handle this!!
-      if (ImGui::BeginTabItem(GvT("General")))
+      if (ImGui::BeginTabItem(GvT("General"), nullptr, GvTabFlags("General")))
       {
         if (ImGui::Button(GvT("Change Disc")))
         {
@@ -313,7 +327,7 @@ void DrawInGameMenu()
       }
 #endif
 
-      if (ImGui::BeginTabItem(GvT("Save States")))
+      if (ImGui::BeginTabItem(GvT("Save States"), nullptr, GvTabFlags("Save States")))
       {
         ImGui::TextWrapped(
             GvT("Warning: Savestates can be buggy with Dual Core enabled, do not rely on them "
@@ -358,13 +372,13 @@ void DrawInGameMenu()
         ImGui::EndTabItem();
       }
 
-      if (ImGui::BeginTabItem(GvT("Options")))
+      if (ImGui::BeginTabItem(GvT("Options"), nullptr, GvTabFlags("Options")))
       {
         ImGuiFrontend::DrawSettingsMenu(&s_setting_state, frame_scale);
         ImGui::EndTabItem();
       }
 
-      if (ImGui::BeginTabItem(GvT("Achievements")))
+      if (ImGui::BeginTabItem(GvT("Achievements"), nullptr, GvTabFlags("Achievements")))
       {
         static int view = 0;
         ImGui::RadioButton(GvT("Achievement List"), &view, 0);
@@ -525,7 +539,7 @@ void DrawInGameMenu()
         ImGui::EndTabItem();
       }
 
-      if (ImGui::BeginTabItem(GvT("Netplay")))
+      if (ImGui::BeginTabItem(GvT("Netplay"), nullptr, GvTabFlags("Netplay")))
       {
         if (g_netplay_client != nullptr)
         {

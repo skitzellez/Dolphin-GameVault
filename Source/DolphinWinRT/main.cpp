@@ -656,7 +656,31 @@ struct App : implements<App, IFrameworkViewSource, IFrameworkView>
 
           HotkeyManagerEmu::GetStatus(true);
 
-          if (HotkeyManagerEmu::IsPressed(HK_TOGGLE_ONSCREEN_MENU, false))
+          // test switch LocalState\menu-test.txt (no controller at hand): 20 s into a game the menu opens by
+          // itself, on the tab the file names ("General", "Save States", "Options"); the file is then deleted
+          static auto gv_running_since = std::chrono::steady_clock::now();
+          static bool gv_menu_test_seen = false;
+          if (Core::GetState(Core::System::GetInstance()) != Core::State::Running)
+            gv_running_since = std::chrono::steady_clock::now();
+          bool gv_menu_test = false;
+          if (!gv_menu_test_seen &&
+              std::chrono::steady_clock::now() - gv_running_since > std::chrono::seconds(20))
+          {
+            gv_menu_test_seen = true;
+            const std::string f = File::GetUserPath(D_USER_IDX) + "menu-test.txt";
+            std::string tab;
+            if (File::ReadFileToString(f, tab))
+            {
+              File::Delete(f);
+              while (!tab.empty() && (tab.back() == '\n' || tab.back() == '\r' || tab.back() == ' '))
+                tab.pop_back();
+              OSD::GvSelectMenuTab(tab);
+              GvLog("test switch: menu opened (tab \"" + tab + "\")");
+              gv_menu_test = true;
+            }
+          }
+
+          if (gv_menu_test || HotkeyManagerEmu::IsPressed(HK_TOGGLE_ONSCREEN_MENU, false))
           {
             OSD::ToggleShowSettings();
             Core::SetState(Core::System::GetInstance(),
