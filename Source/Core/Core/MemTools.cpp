@@ -133,7 +133,7 @@ static void ExceptionThread(mach_port_t port)
 {
   Common::SetCurrentThreadName("Mach exception thread");
 #pragma pack(4)
-  struct alignas(8)
+  struct
   {
     mach_msg_header_t Head;
     NDR_record_t NDR;
@@ -146,7 +146,7 @@ static void ExceptionThread(mach_port_t port)
     mach_msg_trailer_t trailer;
   } msg_in;
 
-  struct alignas(8)
+  struct
   {
     mach_msg_header_t Head;
     NDR_record_t NDR;
