@@ -126,9 +126,8 @@ void AudioPane::CreateWidgets()
 
 #ifdef _WIN32
   std::vector<std::pair<QString, QString>> wasapi_options;
-  const auto default_device_config_value =
-      QString::fromStdString(Config::MAIN_WASAPI_DEVICE.GetDefaultValue());
-  wasapi_options.emplace_back(tr("Default Device"), default_device_config_value);
+  wasapi_options.push_back(
+      std::pair<QString, QString>{tr("Default Device"), QStringLiteral("default")});
 
   for (auto string : WASAPIStream::GetAvailableDevices())
   {
