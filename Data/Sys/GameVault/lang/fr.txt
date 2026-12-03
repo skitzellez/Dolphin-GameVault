@@ -1,0 +1,324 @@
+General	Général
+Change Disc	Changer de disque
+Reset	Reset
+Exit Game	Quitter le Jeu
+Save States	Sauvegardes d'État
+Warning: Savestates can be buggy with Dual Core enabled, do not rely on them or you may risk losing progress.	Attention : les sauvegardes d'état peuvent poser problème avec le Dual Core activé. Ne comptez pas dessus, vous risquez de perdre votre progression.
+Port %d - %s	Emplacement %d - %s
+Options	Options
+Achievements	Succès
+Achievement List	Liste des Succès
+Leaderboards	Classements
+No game loaded.	Aucun jeu chargé.
+Unlocked	Débloqué
+%s (%u pts)	%s (%u pts)
+Locked	Verrouillé
+Netplay	Jeu en Réseau
+You are not currently in any Netplay lobby.	Vous n'êtes dans aucun salon de jeu en réseau.
+Dual Core	Double cœur (Dual Core)
+Synchronize GPU Thread	Synchroniser le Thread GPU
+Enable Cheats	Activer les Cheats
+Allow Mismatched Region Settings	Autoriser des réglages pour région différente
+Change Discs Automatically	Changer automatiquement les disques
+Speed Limit	Limite de Vitesse
+Fallback Region	Région de remplacement
+NTSC-J	NTSC-J
+NTSC-U	NTSC-U
+PAL	PAL
+Unknown	Inconnu
+NTSC-K	NTSC-K
+Show On-Screen Messages	Afficher les Messages à l'Écran
+Theme	Thème
+Color Theme	Thème de Couleurs
+Sets the style of Dolphin's user interface.\nIf unsure, select Dark Theme.	Définit le style de l'interface de Dolphin.\nDans le doute, choisissez le Thème Sombre.
+Use Built-In Database of Game Names	Utiliser la base de données interne des noms de jeux
+Use Dolphin's built-in database of game names instead of reading from the game files.\n\nIf unsure, leave this checked.	Utilise la base de noms de jeux de Dolphin au lieu de les lire dans les fichiers du jeu.\n\nDans le doute, laissez coché.
+Disable Screensaver	Désactiver l'Économiseur d'Écran
+Disable the system screensaver while Dolphin is running.\n\nIf unsure, leave this checked.	Désactive l'économiseur d'écran du système pendant que Dolphin tourne.\n\nDans le doute, laissez coché.
+Hotkeys Require Window Focus	Les touches de raccourci requièrent que la fenêtre soit sélectionnée
+When checked, hotkeys will only work when Dolphin has focus.\n\nIf unsure, leave this checked.	Si coché, les raccourcis ne fonctionnent que lorsque Dolphin est au premier plan.\n\nDans le doute, laissez coché.
+Confirm on Stop	Confirmer l'arrêt de l'émulation
+Show a confirmation dialog when stopping emulation.\n\nIf unsure, leave this checked.	Affiche une confirmation à l'arrêt de l'émulation.\n\nDans le doute, laissez coché.
+Enable Play Time Tracking	Activer le Suivi du Temps de Jeu
+Track play time for games.\n\nIf unsure, leave this checked.	Compte le temps de jeu de chaque jeu.\n\nDans le doute, laissez coché.
+Advanced Interface Options	Options Avancées de l'Interface
+Use Panic Handlers	Utiliser les gestionnaires de panique
+Handle panic events (crashes) internally instead of letting the OS handle them. Useful for debugging.\n\nIf unsure, leave this checked.	Gère les erreurs graves (plantages) dans Dolphin au lieu de laisser le système le faire. Utile pour le débogage.\n\nDans le doute, laissez coché.
+Keep Window on Top	Toujours au premier plan
+Keep the Dolphin window on top of other windows.\n\nIf unsure, leave this unchecked.	Garde la fenêtre de Dolphin au-dessus des autres.\n\nDans le doute, laissez décoché.
+Backend	Moteur
+Adapter	Adaptateur
+V-Sync	Synchro verticale
+Aspect Ratio	Format d'écran
+Internal Resolution	Résolution interne
+Shader Compilation Mode	Mode de Compilation des Shaders
+Specialized: Ubershaders are never used. Hybrid: Ubershaders prevent stuttering during compilation. Exclusive: Always use ubershaders. Skip Drawing: Prevents stuttering by not rendering waiting objects.	Spécialisé : les ubershaders ne sont jamais utilisés. Hybride : les ubershaders évitent les saccades pendant la compilation. Exclusif : toujours les ubershaders. Ignorer le Rendu : évite les saccades en ne dessinant pas les objets en attente.
+Compile Shaders Before Starting	Compiler les Shaders avant le démarrage
+Waits for all shaders to finish compiling before starting a game.	Attend que tous les shaders soient compilés avant de lancer le jeu.
+Shader Cache	Cache des Shaders
+Enhancements	Améliorations
+Per-Pixel Lighting	Eclairage par pixel
+Disable Fog	Désactiver le brouillard
+Disable Copy Filter	Désactiver le filtre de copie
+Force True Color	Forcer les Vraies Couleurs
+Disables the blending of adjacent rows when copying the EFB. May improve quality in some cases.	Désactive le mélange des lignes voisines lors de la copie de l'EFB. Peut améliorer la qualité dans certains cas.
+Arbitrary Mipmap Detection	Détection de mipmap arbitraire
+Enables detection of arbitrary mipmaps, which some games use for special distance-based effects.	Active la détection des mipmaps arbitraires, utilisés par certains jeux pour des effets liés à la distance.
+Mipmap Detection Threshold	Seuil de Détection des Mipmaps
+Adjusts the threshold for detecting arbitrary mipmaps. Higher values increase detection sensitivity but may cause false positives.	Règle le seuil de détection des mipmaps arbitraires. Des valeurs plus hautes détectent plus, mais peuvent se tromper.
+HDR Output	Sortie HDR
+Enables HDR output when supported by the display. Requires a compatible GPU and display.	Active la sortie HDR si l'écran la prend en charge. Nécessite un GPU et un écran compatibles.
+Anisotropic Filtering	Filtrage Anisotrope
+MSAA	MSAA
+SSAA	SSAA
+MSAA Level	Niveau MSAA
+Hacks	Hacks
+Embedded Frame Buffer (EFB)	Buffer d'image embarqué (Embedded Frame Buffer - EFB)
+Enable EFB Access from CPU	Autoriser l'Accès à l'EFB par le CPU
+Emulate Format Changes	Émuler les Changements de Format
+Emulates EFB format changes in software. Required for some games to render correctly.	Émule par logiciel les changements de format de l'EFB. Nécessaire pour l'affichage correct de certains jeux.
+Store EFB Copies to Texture Only	Enregistrer les copies EFB vers texture uniquemt
+Stores EFB copies in GPU texture objects instead of RAM. Improves performance but breaks some games.	Stocke les copies de l'EFB dans des textures GPU au lieu de la RAM. Plus rapide, mais casse certains jeux.
+Defer EFB Copies to RAM	Reporter les copies EFB vers la RAM
+Texture Cache	Cache de texture
+Texture Cache Accuracy	Précision du cache de texture
+Adjusts how often the texture cache is invalidated. Safe provides most compatibility.	Règle la fréquence de vidage du cache de textures. Sûr est le plus compatible.
+GPU Texture Decoding	Décodage des textures par GPU
+External Frame Buffer (XFB)	Buffer externe d'image (External Frame Buffer - XFB)
+Store XFB Copies to Texture Only	Enregistrer les copies de l'XFB vers la texture uniquement
+Immediately Present XFB	Présenter immédiatement l'XFB
+Skip Presenting Duplicate Frames	Ne pas afficher d'images en doublon
+Other	Autres
+Fast Depth Calculation	Calcul rapide de la profondeur
+Uses a less accurate algorithm to calculate depth values.	Utilise un calcul moins précis pour les valeurs de profondeur.
+Enable Bounding Box	Activer la Bounding Box
+Enables bounding box emulation. Required for some games.	Active l'émulation de la bounding box. Nécessaire pour certains jeux.
+Vertex Rounding	Arrondir les vertex
+Save Texture Cache to State	Enreg. le cache de texture dans la sauveg. de l'état
+VBI Skip	Ignorer le VBI
+Advanced	Avancé
+Performance Statistics	Statistiques de Performances
+Show FPS	Afficher le nombre de FPS
+Show Frame Times	Afficher les Temps d'Image
+Show VPS	Afficher les VPS
+Show VI Times	Afficher les Temps VI
+Show Speed	Afficher la Vitesse
+Show Speed Colors	Afficher les Couleurs de Vitesse
+Show Rendering Statistics	Afficher les Statistiques de Rendu
+Show Projection Statistics	Afficher les Statistiques de Projection
+Show Scissor Statistics	Afficher les Statistiques de Découpe
+Log Render Time to File	Noter le temps de rendu dans un fichier
+Debugging	Débogage
+Enable Wireframe	Activer le rendu en fil de fer
+Texture Format Overlay	Infos de format de texture
+Enable API Validation Layers	Activer les couches de validation d'API
+Utility	Utilitaires
+Load Custom Textures	Charger textures personnalisées
+Prefetch Custom Textures	Précharger textures personnalisées
+Disable EFB VRAM Copies	Désactiver les copies EFB dans la VRAM
+Enable Graphics Mods	Activer les Mods Graphiques
+Texture Dumping	Copie des textures
+Enable	Activer
+Dump Base Textures	Copier les textures de base
+Dump Mip Maps	Copier les Mip maps
+Frame Dumping	Capture d'image
+Resolution Type	Type de Résolution
+PNG Compression Level	Niveau de compression en PNG
+Misc	Divers
+Enable Progressive Scan	Activer le balayage progressif
+Backend Multithreading	Multithreading du moteur
+Enables multithreaded command submission. Currently only works with Vulkan backend.	Active l'envoi des commandes sur plusieurs threads. Ne fonctionne qu'avec Vulkan pour l'instant.
+Command Buffer Execute Interval	Intervalle d'Exécution du Tampon de Commandes
+Submits command buffers every N draw calls. Lower values may reduce latency.	Envoie les tampons de commandes tous les N dessins. Des valeurs plus basses peuvent réduire la latence.
+Shader Compiler Threads	Threads du Compilateur de Shaders
+Shader Precompiler Threads	Threads du Précompilateur de Shaders
+-1 = Automatic, 0 = Disabled, >0 = Specific number of threads	-1 = Automatique, 0 = Désactivé, >0 = Nombre fixe de threads
+Prefer VS for Point/Line Expansion	Préférer le VS pour Étendre Points/Lignes
+Cull Vertices on the CPU	Éliminer les Sommets sur le CPU
+Experimental	Expérimental
+Defer EFB Cache Invalidation	Différer l'invalidation du cache EFB
+Fast Texture Sampling	Échantillonnage Rapide des Textures
+DSP Options	Options du DSP
+DSP Emulation Engine	Moteur d'émulation du DSP (Audio)
+Selects how the Digital Signal Processor (DSP) is emulated. Determines how the audio is processed and what system features are available.	Choisit comment le processeur audio (DSP) est émulé. Définit le traitement du son et les fonctions disponibles.
+Volume	Volume
+Backend Settings	Paramètres de l'interface audio
+Audio Backend	Moteur Audio
+Output Device	Périphérique de Sortie
+Latency	Latence
+Sets the audio latency in milliseconds. Higher values may reduce audio crackling.	Définit la latence audio en millisecondes. Des valeurs plus hautes peuvent réduire les craquements.
+Dolby Pro Logic II	Dolby Pro Logic II
+Enable Dolby Pro Logic II	Activer le Dolby Pro Logic II
+Enables Dolby Pro Logic II emulation using 5.1 surround. Certain backends only.	Active l'émulation Dolby Pro Logic II en son surround 5.1. Certains moteurs seulement.
+Decoding Quality	Qualité de Décodage
+GameCube Port %d	Port GameCube %d
+Device	Appareil
+Profile	Profil
+Wiimote Port %d	Port Wiimote %d
+GameCube	GameCube
+Wii	Wii
+Alternate Input Sources	Sources alternatives d'entrées
+Enable DSU	Activer le DSU
+Address	Adresse
+Edit IP	Modifier l'IP
+Port	Port
+Add Server	Ajouter un Serveur
+Remove Selected	Retirer la Sélection
+IPL Settings	Paramètres IPL
+Skip Main Menu	Passer le Menu Principal
+No GameCube BIOS found. Put IPL ROMs in User/GC/<region>/IPL.bin to enable IPL functionality.	Aucun BIOS GameCube trouvé. Placez les ROM IPL dans User/GC/<région>/IPL.bin pour utiliser l'IPL.
+Load GameCube Main Menu	Charger le Menu Principal de la GameCube
+NTSC-J (JAP)	NTSC-J (JAP)
+NTSC-U (USA)	NTSC-U (USA)
+PAL (EUR)	PAL (EUR)
+Boots the Wii System Menu from the NAND.	Démarre le Menu Système Wii depuis la NAND.
+Enable PAL60	Activer le PAL60
+Enables PAL60 mode (480p) instead of standard PAL (576i) for PAL games.	Utilise le mode PAL60 (480p) au lieu du PAL standard (576i) pour les jeux PAL.
+Enable Wii Screensaver	Activer l'Économiseur d'Écran Wii
+Enables the Wii system screensaver after a period of inactivity.	Active l'économiseur d'écran Wii après un moment d'inactivité.
+Enable WiiConnect24 via WiiLink	Activer WiiConnect24 via WiiLink
+Enables WiiConnect24 features via WiiLink, such as the Wii Mail service.	Active les fonctions WiiConnect24 via WiiLink, comme Wii Mail.
+System Language	Langue du Système
+Sound	Son
+SD Card Settings	Réglages de la carte SD
+Insert SD Card	Insérer une carte SD
+Inserts a virtual SD card into the emulated Wii.\nIf unsure, leave this checked.	Insère une carte SD virtuelle dans la Wii émulée.\nDans le doute, laissez coché.
+Allow Writes to SD Card	Autoriser les écritures sur la carte SD
+SD Card Path	Chemin de la Carte SD
+Browse	Parcourir
+Automatically Sync with Folder	Synchroniser Automatiquement avec un Dossier
+Synchronizes the SD Card with the SD Sync Folder when starting and ending emulation.	Synchronise la carte SD avec le dossier de synchronisation au début et à la fin de l'émulation.
+SD Sync Folder	Dossier de Synchronisation SD
+SD Card File Size	Taille du Fichier de la Carte SD
+Wii Remote Settings	Paramètres de la Wiimote
+Enable Rumble	Activer le vibreur
+Sensor Bar Position	Position de la Barre de Capteurs
+Sets the position of the sensor bar relative to the screen.\nIf unsure, select Top.	Définit la position de la barre de capteurs par rapport à l'écran.\nDans le doute, choisissez En Haut.
+IR Sensitivity	Sensibilité IR
+Adjusts the sensitivity of the Wii Remote's IR sensor.\nHigher values increase sensitivity.\nIf unsure, leave this at 3.	Règle la sensibilité du capteur IR de la Wiimote.\nDes valeurs plus hautes la rendent plus sensible.\nDans le doute, laissez 3.
+Speaker Volume	Volume du Haut-parleur
+Manage NAND	Gestion de NAND
+Import BootMii NAND Backup...	Importer une sauvegarde BootMii de la NAND...
+Check NAND...	Vérifier la NAND...
+Extract Certificates from NAND	Extraire les certificats de la NAND
+Successfully extracted certificates from NAND.	Certificats extraits de la NAND avec succès.
+OK	OK
+Failed to extract certificates from NAND.	Échec de l'extraction des certificats de la NAND.
+Elapsed: %llds	Écoulé : %llds
+NAND import was cancelled.	L'importation de la NAND a été annulée.
+Successfully imported NAND backup.	Sauvegarde de la NAND importée avec succès.
+Failed to import NAND backup.	Échec de l'importation de la sauvegarde NAND.
+Your NAND contains more data than allowed. Wii software may behave incorrectly or not allow saving.	Votre NAND contient plus de données qu'autorisé. Les jeux Wii peuvent mal fonctionner ou ne pas sauvegarder.
+No issues have been detected.	Aucun souci n'a été détecté
+The emulated NAND is damaged. Attempt repair?	La NAND émulée est endommagée. Tenter une réparation ?
+Repair	Réparer
+Cancel	Annuler
+The NAND has been repaired.	La NAND a été réparée.
+The NAND could not be repaired. It is recommended to back up your current data and start over with a fresh NAND.	Impossible de réparer la NAND. Il est recommandé de sauvegarder vos données actuelles et de recommencer avec une nouvelle NAND.
+Online System Update	Mise à Jour du Système en Ligne
+Select Region:	Choisissez la Région :
+Region	Région
+Install WAD	Installer un WAD
+CPU Options	Options du CPU
+CPU Emulation Engine	Moteur d'Émulation du CPU
+Enable MMU	Activer le MMU
+Enables the Memory Management Unit, needed for some games. (ON = Compatible, OFF = Fast)\n\nIf unsure, leave this unchecked.	Active l'Unité de Gestion de Mémoire, nécessaire pour certains jeux. (OUI = Compatible, NON = Rapide)\n\nDans le doute, laissez décoché.
+Pause on Panic	Pause en Cas d'Erreur Grave
+Pauses the emulation if a Read/Write or Unknown Instruction panic occurs.\nEnabling will affect performance.\nThe performance impact is the same as having Enable MMU on.\n\nIf unsure, leave this unchecked.	Met l'émulation en pause en cas d'erreur de Lecture/Écriture ou d'Instruction Inconnue.\nL'activer réduit les performances.\nL'impact est le même qu'avec la MMU activée.\n\nDans le doute, laissez décoché.
+Enable Write-Back Cache (slow)	Activer le Cache Write-Back (lent)
+Enables emulation of the CPU write-back cache.\nEnabling will have a significant impact on performance.\nThis should be left disabled unless absolutely needed.\n\nIf unsure, leave this unchecked.	Active l'émulation du cache write-back du CPU.\nL'activer réduit fortement les performances.\nÀ laisser désactivé sauf nécessité absolue.\n\nDans le doute, laissez décoché.
+Advanced CPU Options	Options Avancées du CPU
+JIT Follow Branch	JIT Suivre les Branches
+Enables JIT to follow branches for optimization. Can improve performance in some cases.\n\nIf unsure, leave this unchecked.	Permet au JIT de suivre les branches pour optimiser. Peut améliorer les performances dans certains cas.\n\nDans le doute, laissez décoché.
+Enable Fastmem	Activer Fastmem
+Enables faster memory access by using virtual memory mapping. Can improve performance significantly.\n\nIf unsure, leave this checked.	Accélère l'accès mémoire grâce à la mémoire virtuelle. Peut nettement améliorer les performances.\n\nDans le doute, laissez coché.
+Large Entry Points Map	Grande Table des Points d'Entrée
+Uses a larger map for JIT entry points. Can improve performance for games with many functions.\n\nIf unsure, leave this unchecked.	Utilise une plus grande table pour les points d'entrée du JIT. Peut aider les jeux avec beaucoup de fonctions.\n\nDans le doute, laissez décoché.
+Timing	Synchronisation
+Sync on Skip Idle	Synchroniser en Sautant l'Inactivité
+Synchronizes the GPU thread with the CPU thread when the CPU is idle.\nThis helps prevent desynchronization between the CPU and GPU, which can cause visual glitches or crashes.\n\nIf unsure, leave this checked.	Synchronise le thread GPU avec le thread CPU quand le CPU est inactif.\nCela évite les désynchronisations CPU/GPU, qui peuvent causer des bugs graphiques ou des plantages.\n\nDans le doute, laissez coché.
+Emulate Disc Speed	Émuler la Vitesse du Disque
+When checked, the emulator uses normal disc speed (ON = Stock, OFF = Fast).\nDisabling emulation accelerates the disc transfer rate, removing loading times but may cause issues with games that rely on precise timing.\n\nIf unsure, leave this checked.	Si coché, la vitesse normale du disque est utilisée (OUI = Origine, NON = Rapide).\nLe désactiver accélère la lecture et supprime les chargements, mais peut gêner les jeux qui dépendent d'un timing précis.\n\nDans le doute, laissez coché.
+Correct Time Drift	Corriger la Dérive du Temps
+Allow the emulated console to run fast after stutters, pursuing accurate overall elapsed time unless paused or speed-adjusted.\n\nThis may be useful for internet play.\n\nIf unsure, leave this unchecked.	Laisse la console émulée accélérer après des saccades pour garder un temps total exact (sauf en pause ou vitesse modifiée).\n\nPeut aider en jeu en ligne.\n\nDans le doute, laissez décoché.
+Advanced Timing Options	Options Avancées de Synchronisation
+Timing Variance (ms)	Variation de Timing (ms)
+Simulates timing variance in the emulated system. Higher values add more randomness to timing.\n\nIf unsure, leave this at 0.	Simule des variations de timing dans le système émulé. Des valeurs plus hautes ajoutent du hasard.\n\nDans le doute, laissez 0.
+Clock Override	Changement de vitesse
+WARNING: Changing this from the default (1.0 = 100%) can and will break\ngames and cause glitches. Do so at your own risk. \nPlease do not report bugs that occur with a non-default clock. \nThis is not a magical performance slider!	ATTENTION : modifier ceci (défaut 1.0 = 100%) peut casser et cassera\ndes jeux et causera des bugs. À vos risques et périls.\nNe signalez pas les bugs avec une horloge modifiée.\nCe n'est pas un réglage magique de performances !
+Enable Emulated CPU Clock Override	Activer le changement de vitesse du CPU
+Emulated CPU Clock Speed Override	Modifier la Fréquence du CPU Émulé
+%d%% (%d MHz)	%d%% (%d MHz)
+Adjusts the emulated CPU's clock rate.\n\nOn games that have an unstable frame rate despite full emulation speed, higher values can improve their performance, requiring a powerful device. Lower values reduce the emulated console's performance, but improve the emulation speed.\n\nWARNING: Changing this from the default (100%) can and will break games and cause glitches. Do so at your own risk. Please do not report bugs that occur with a non-default clock.\n\nIf unsure, leave this unchecked.	Règle la fréquence du CPU émulé.\n\nPour les jeux à l'image instable même à pleine vitesse, des valeurs plus hautes peuvent aider, mais demandent un appareil puissant. Des valeurs plus basses réduisent les performances de la console émulée, mais accélèrent l'émulation.\n\nATTENTION : modifier la valeur par défaut (100%) peut casser des jeux et causer des bugs. À vos risques et périls. Ne signalez pas les bugs avec une horloge modifiée.\n\nDans le doute, laissez décoché.
+VBI Frequency Override	Modifier la Fréquence du VBI
+WARNING: Changing this from the default (1.0 = 100%) can and will break\ngames and cause glitches. Do so at your own risk. \nPlease do not report bugs that occur with a non-default frequency.	ATTENTION : modifier ceci (défaut 1.0 = 100%) peut casser et cassera\ndes jeux et causera des bugs. À vos risques et périls.\nNe signalez pas les bugs avec une fréquence modifiée.
+Enable VBI Frequency Override	Activer la Modification de la Fréquence VBI
+%d%% (%.2f VPS)	%d%% (%.2f VPS)
+Adjusts the VBI frequency. Also adjusts the emulated CPU's clock rate, to keep it relatively the same.\n\nMakes games run at a different frame rate, making the emulation less demanding when lowered, or improving smoothness when increased. This may affect gameplay speed, as it is often tied to the frame rate.\n\nWARNING: Changing this from the default (100%) can and will break games and cause glitches. Do so at your own risk. Please do not report bugs that occur with a non-default frequency.\n\nIf unsure, leave this unchecked.	Règle la fréquence du VBI. Ajuste aussi la fréquence du CPU émulé pour garder la proportion.\n\nLes jeux tournent à une autre cadence d'images : plus basse allège l'émulation, plus haute la rend plus fluide. Peut changer la vitesse du jeu, souvent liée à la cadence.\n\nATTENTION : modifier la valeur par défaut (100%) peut casser des jeux et causer des bugs. À vos risques et périls. Ne signalez pas les bugs avec une fréquence modifiée.\n\nDans le doute, laissez décoché.
+Memory Override	Modification de la mémoire
+Enable Emulated Memory Size Override	Modifier la taille de la mémoire émulée
+MEM1 Size (MB)	Taille de la MEM1 (Mo)
+MEM2 Size (MB)	Taille de la MEM2 (Mo)
+Adjusts the amount of RAM in the emulated console.\n\nWARNING: Enabling this will completely break many games. Only a small number of games can benefit from this.	Règle la quantité de RAM de la console émulée.\n\nATTENTION : l'activer casse complètement de nombreux jeux. Très peu de jeux en profitent.
+Custom RTC Options	Options pour l'horloge personnalisée
+Enable Custom RTC	Activer l'horloge personnalisée
+Year	Année
+Month	Mois
+Day	Jour
+Hour	Heure
+Minute	Minute
+Second	Seconde
+Game Folders	Dossier de jeux
+Remove Path	Retirer le Chemin
+Add Path	Ajouter un Chemin
+Set Dolphin User Folder Location	Choisir l'Emplacement du Dossier Utilisateur de Dolphin
+Reset Dolphin User Folder Location	Réinitialiser l'Emplacement du Dossier Utilisateur de Dolphin
+The folder path you have selected is not writable! Please check that you have the correct permissions for the folder you have selected.	Impossible d'écrire dans le dossier choisi ! Vérifiez que vous avez les droits sur ce dossier.
+Note: Please remember to do your USB filesystem setup, or paths to your USB will not work properly!	Remarque : pensez à configurer l'accès à l'USB, sinon les chemins sur l'USB ne fonctionneront pas !
+Enable RetroAchievements.org Integration	Activer l'Intégration RetroAchievements.org
+Enable integration with RetroAchievements for earning achievements and competing in leaderboards.\n\nMust log in with a RetroAchievements account to use. Dolphin does not save your password locally and uses an API token to maintain login.	Active l'intégration RetroAchievements pour gagner des succès et participer aux classements.\n\nUn compte RetroAchievements est requis. Dolphin n'enregistre pas votre mot de passe et utilise un jeton d'API pour rester connecté.
+Username	Nom d'utilisateur
+Edit Username	Modifier le Nom d'Utilisateur
+Password	Mot de passe
+Edit Password	Modifier le Mot de Passe
+Log In	Connexion
+%u points	%u points
+Log Out	Déconnexion
+Unlocked %u/%u achievements worth %u/%u points	%u/%u succès débloqués, pour %u/%u points
+Function Settings	Réglages des Fonctions
+Enable Hardcore Mode	Activer le Mode Hardcore
+Enable Hardcore Mode on RetroAchievements.\n\nHardcore Mode is intended to provide an experience as close to gaming on the original hardware as possible. RetroAchievements rankings are primarily oriented towards Hardcore points (Softcore points are tracked but not as heavily emphasized) and leaderboards require Hardcore Mode to be on.\n\nTo ensure this experience, the following features will be disabled:\n- Loading states (saving states is allowed)\n- Emulator speeds below 100% (frame advance disabled, turbo allowed)\n- Cheats\n- Memory patches (file patches allowed)\n- Debug UI\n- Freelook\n\nThis cannot be turned on while a game is playing.\nClose your current game before enabling.	Active le Mode Hardcore sur RetroAchievements.\n\nLe Mode Hardcore vise l'expérience la plus proche possible de la console d'origine. Les classements RetroAchievements privilégient les points Hardcore (les points Softcore comptent, mais moins) et les tableaux exigent le Mode Hardcore.\n\nPour cela, ces fonctions sont désactivées :\n- Charger des états (sauvegarder est permis)\n- Vitesse sous 100% (avance image par image désactivée, turbo permis)\n- Codes de triche\n- Patchs mémoire (patchs de fichiers permis)\n- Interface de débogage\n- Caméra libre\n\nImpossible de l'activer pendant une partie.\nFermez le jeu avant de l'activer.
+Enable Unofficial Achievements	Activer les Succès Non Officiels
+Enable unlocking unofficial achievements as well as official achievements.\n\nUnofficial achievements may be optional or unfinished achievements that have not been deemed official by RetroAchievements and may be useful for testing or simply for fun.\n\nSetting takes effect on next game load.	Permet de débloquer les succès non officiels en plus des officiels.\n\nLes succès non officiels sont facultatifs ou inachevés, pas encore validés par RetroAchievements ; utiles pour tester ou pour le plaisir.\n\nPris en compte au prochain chargement de jeu.
+Enable Encore Mode	Activer le Mode Rappel
+Enable unlocking achievements in Encore Mode.\n\nEncore Mode re-enables achievements the player has already unlocked on the site so that the player will be notified if they meet the unlock conditions again, useful for custom speedrun criteria or simply for fun.\n\nSetting takes effect on next game load.	Permet de débloquer des succès en Mode Rappel.\n\nLe Mode Rappel réactive les succès déjà débloqués sur le site, pour être averti si vous remplissez à nouveau les conditions ; utile pour les speedruns ou pour le plaisir.\n\nPris en compte au prochain chargement de jeu.
+Enable Spectator Mode	Activer le Mode Spectateur
+Enable unlocking achievements in Spectator Mode.\n\nWhile in Spectator Mode, achievements and leaderboards will be processed and displayed on screen, but will not be submitted to the server.\n\nIf this is on at game launch, it will not be turned off until game close, because a RetroAchievements session will not be created.\n\nIf this is off at game launch, it can be toggled freely while the game is running.	Permet les succès en Mode Spectateur.\n\nEn Mode Spectateur, les succès et classements s'affichent à l'écran, mais ne sont pas envoyés au serveur.\n\nS'il est activé au lancement du jeu, il reste actif jusqu'à la fermeture, car aucune session RetroAchievements n'est créée.\n\nS'il est désactivé au lancement, il peut être changé librement pendant la partie.
+Display Settings	Réglages d'Affichage
+Enable Discord Presence	Activer la Présence Discord
+Use RetroAchievements rich presence in your Discord status.\n\nShow Current Game on Discord must be enabled.	Affiche les détails RetroAchievements dans votre statut Discord.\n\nAfficher le Jeu en Cours sur Discord doit être activé.
+Enable Progress Notifications	Activer les Notifications de Progression
+Enable progress notifications on achievements.\n\nDisplays a brief popup message whenever the player makes progress on an achievement that tracks an accumulated value, such as 60 out of 120 stars.	Active les notifications de progression des succès.\n\nAffiche un court message à chaque progrès sur un succès qui compte un total, comme 60 étoiles sur 120.
+RetroAchievements support is not enabled in this build.	La prise en charge de RetroAchievements n'est pas active dans cette version.
+Interface	Interface
+Graphics	Graphismes
+Audio	Audio
+Controls	Commandes
+Paths	Dossiers
+About	À propos
+Press any button/input to bind '%s'...	Appuyez sur un bouton pour assigner '%s'...
+General and Options	Général et Options
+Extension	Extension
+MotionPlus	MotionPlus
+Attached Extension	Extension Branchée
+Rumble	Vibreur
+Speaker Pan	Volume du haut-parleur
+Battery	Batterie
+Upright Wii Remote	Wiimote debout
+Sideways Wii Remote	Wiimote à l'horizontale
+Motion Simulation	Simulation des mouvements
+Extension Motion Simulation	Simulation d'extension de mouvement
+Motion Input	Entrée des mouvements
+GameCube Controller	Manette GameCube
+Save	Sauver
+Close	Fermer

@@ -11,6 +11,7 @@
 
 #include <fmt/format.h>
 #include <imgui.h>
+#include "UICommon/ImGuiMenu/GvLang.h"
 
 #include "UICommon/ImGuiMenu/ImGuiFrontend.h"
 #include "UICommon/ImGuiMenu/ImGuiNetplay.h"
@@ -255,14 +256,14 @@ void DrawInGameMenu()
     {
 #ifdef WINRT_XBOX
       // todo - make the host handle this!!
-      if (ImGui::BeginTabItem("General"))
+      if (ImGui::BeginTabItem(GvT("General")))
       {
-        if (ImGui::Button("Change Disc"))
+        if (ImGui::Button(GvT("Change Disc")))
         {
           UWP::PickDisc();
         }
 
-        if (ImGui::Button("Reset"))
+        if (ImGui::Button(GvT("Reset")))
         {
           auto& system = Core::System::GetInstance();
           auto& movie = system.GetMovie();
@@ -271,7 +272,7 @@ void DrawInGameMenu()
           system.GetProcessorInterface().ResetButton_Tap();
         }
 
-        if (ImGui::Button("Exit Game"))
+        if (ImGui::Button(GvT("Exit Game")))
         {
           if (!UWP::g_tried_graceful_shutdown.TestAndClear())
           {
@@ -312,17 +313,17 @@ void DrawInGameMenu()
       }
 #endif
 
-      if (ImGui::BeginTabItem("Save States"))
+      if (ImGui::BeginTabItem(GvT("Save States")))
       {
         ImGui::TextWrapped(
-            "Warning: Savestates can be buggy with Dual Core enabled, do not rely on them "
-            "or you may risk losing progress.");
+            GvT("Warning: Savestates can be buggy with Dual Core enabled, do not rely on them "
+            "or you may risk losing progress."));
         for (int i = 0; i < 5; i++)
         {
           if (ImGui::BeginChild(std::format("savestate-{}", i).c_str(),
                                 ImVec2(-1, 75 * frame_scale), true))
           {
-            ImGui::Text("Port %d - %s", i, State::GetInfoStringOfSlot(i).c_str());
+            ImGui::Text(GvT("Port %d - %s"), i, State::GetInfoStringOfSlot(i).c_str());
 
             if (ImGui::Button(std::format("Load State in Port {}", i).c_str()))
             {
@@ -357,24 +358,24 @@ void DrawInGameMenu()
         ImGui::EndTabItem();
       }
 
-      if (ImGui::BeginTabItem("Options"))
+      if (ImGui::BeginTabItem(GvT("Options")))
       {
         ImGuiFrontend::DrawSettingsMenu(&s_setting_state, frame_scale);
         ImGui::EndTabItem();
       }
 
-      if (ImGui::BeginTabItem("Achievements"))
+      if (ImGui::BeginTabItem(GvT("Achievements")))
       {
         static int view = 0;
-        ImGui::RadioButton("Achievement List", &view, 0);
+        ImGui::RadioButton(GvT("Achievement List"), &view, 0);
         ImGui::SameLine();
-        ImGui::RadioButton("Leaderboards", &view, 1);
+        ImGui::RadioButton(GvT("Leaderboards"), &view, 1);
         if (view == 0)
         {
           auto& mgr = AchievementManager::GetInstance();
           if (!mgr.IsGameLoaded())
           {
-            ImGui::TextUnformatted("No game loaded.");
+            ImGui::TextUnformatted(GvT("No game loaded."));
           }
           else
           {
@@ -392,7 +393,7 @@ void DrawInGameMenu()
                 ImGui::TextUnformatted(bucket.label);
                 ImGui::Indent();
 
-                ImGui::TextUnformatted("Unlocked");
+                ImGui::TextUnformatted(GvT("Unlocked"));
                 ImGui::Indent();
                 for (u32 a = 0; a < bucket.num_achievements; ++a)
                 {
@@ -425,7 +426,7 @@ void DrawInGameMenu()
                     if (it_tex != badge_textures.end() && it_tex->second)
                       ImGui::Image(*it_tex->second.get(), ImVec2(32, 32));
                     ImGui::SameLine();
-                    ImGui::Text("%s (%u pts)", ach->title, ach->points);
+                    ImGui::Text(GvT("%s (%u pts)"), ach->title, ach->points);
                     if (ach->measured_percent > 0.0f)
                       ImGui::ProgressBar(ach->measured_percent * 0.01f, ImVec2(-1, 0),
                                          ach->measured_progress);
@@ -435,7 +436,7 @@ void DrawInGameMenu()
                 }
                 ImGui::Unindent();
 
-                ImGui::TextUnformatted("Locked");
+                ImGui::TextUnformatted(GvT("Locked"));
                 ImGui::Indent();
                 for (u32 a = 0; a < bucket.num_achievements; ++a)
                 {
@@ -468,7 +469,7 @@ void DrawInGameMenu()
                     if (it_tex != badge_textures.end() && it_tex->second)
                       ImGui::Image(*it_tex->second.get(), ImVec2(32, 32));
                     ImGui::SameLine();
-                    ImGui::Text("%s (%u pts)", ach->title, ach->points);
+                    ImGui::Text(GvT("%s (%u pts)"), ach->title, ach->points);
                     if (ach->measured_percent > 0.0f)
                       ImGui::ProgressBar(ach->measured_percent * 0.01f, ImVec2(-1, 0),
                                          ach->measured_progress);
@@ -489,7 +490,7 @@ void DrawInGameMenu()
           auto& mgr = AchievementManager::GetInstance();
           if (!mgr.IsGameLoaded())
           {
-            ImGui::TextUnformatted("No game loaded.");
+            ImGui::TextUnformatted(GvT("No game loaded."));
           }
           else
           {
@@ -524,7 +525,7 @@ void DrawInGameMenu()
         ImGui::EndTabItem();
       }
 
-      if (ImGui::BeginTabItem("Netplay"))
+      if (ImGui::BeginTabItem(GvT("Netplay")))
       {
         if (g_netplay_client != nullptr)
         {
@@ -532,7 +533,7 @@ void DrawInGameMenu()
         }
         else
         {
-          ImGui::Text("You are not currently in any Netplay lobby.");
+          ImGui::Text(GvT("You are not currently in any Netplay lobby."));
         }
 
         ImGui::EndTabItem();

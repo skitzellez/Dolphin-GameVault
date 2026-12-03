@@ -3,6 +3,7 @@
 #include <format>
 #include <functional>
 #include <imgui.h>
+#include "UICommon/ImGuiMenu/GvLang.h"
 #include <string>
 #include <vector>
 #include "Core/HW/GCPad.h"
@@ -57,7 +58,7 @@ void ImGuiMappingWindow::Draw(int port, UIState* state)
   ControllerEmu::EmulatedController* controller = config->GetController(port);
   if (state->capturingRef)
   {
-    ImGui::Text("Press any button/input to bind '%s'...",
+    ImGui::Text(GvT("Press any button/input to bind '%s'..."),
                 state->capturingRef->GetExpression().c_str());
     if (!state->mappingInputDetector)
     {
@@ -107,7 +108,7 @@ void ImGuiMappingWindow::Draw(int port, UIState* state)
   {
     if (state->mappingWindowIsWii)
     {
-      if (ImGui::BeginTabItem("General and Options"))
+      if (ImGui::BeginTabItem(GvT("General and Options")))
       {
         ImGuiStyle& style = ImGui::GetStyle();
         float footer = ImGui::GetFrameHeightWithSpacing() + style.ItemSpacing.y;
@@ -150,9 +151,9 @@ void ImGuiMappingWindow::Draw(int port, UIState* state)
         ImGui::Separator();
         renderControls(findGroup("Hotkeys"));
         ImGui::Separator();
-        if (ImGui::CollapsingHeader("Extension##WiiMap", ImGuiTreeNodeFlags_DefaultOpen))
+        if (ImGui::CollapsingHeader(GvT("Extension##WiiMap"), ImGuiTreeNodeFlags_DefaultOpen))
         {
-          if (ImGui::Checkbox("MotionPlus##WiiMap", &state->wiimote_motionplus))
+          if (ImGui::Checkbox(GvT("MotionPlus##WiiMap"), &state->wiimote_motionplus))
           {
             if (auto* attachGroup =
                     static_cast<ControllerEmu::Attachments*>(findGroup("Attachments")))
@@ -162,7 +163,7 @@ void ImGuiMappingWindow::Draw(int port, UIState* state)
           static const char* ext_names[] = {
               "None",         "Nunchuk",          "Classic Controller", "Drum Kit",   "Guitar Hero",
               "DJ Turntable", "uDraw GameTablet", "Drawsome Tablet",    "Taiko Drum", "Shinkansen"};
-          if (ImGui::Combo("Attached Extension##AttachedExt", &state->wiimote_extension, ext_names,
+          if (ImGui::Combo(GvT("Attached Extension##AttachedExt"), &state->wiimote_extension, ext_names,
                            IM_ARRAYSIZE(ext_names)))
           {
             if (auto* attachGroup =
@@ -172,7 +173,7 @@ void ImGuiMappingWindow::Draw(int port, UIState* state)
           }
           ImGui::Separator();
         }
-        if (ImGui::CollapsingHeader("Rumble##WiiMap", ImGuiTreeNodeFlags_DefaultOpen))
+        if (ImGui::CollapsingHeader(GvT("Rumble##WiiMap"), ImGuiTreeNodeFlags_DefaultOpen))
         {
           if (auto* rumGroup = findGroup("Rumble"))
           {
@@ -197,18 +198,18 @@ void ImGuiMappingWindow::Draw(int port, UIState* state)
           }
         }
         ImGui::Separator();
-        if (ImGui::CollapsingHeader("Options##WiiMap", ImGuiTreeNodeFlags_DefaultOpen))
+        if (ImGui::CollapsingHeader(GvT("Options##WiiMap"), ImGuiTreeNodeFlags_DefaultOpen))
         {
-          ImGui::Text("Speaker Pan");
+          ImGui::Text(GvT("Speaker Pan"));
           ImGui::SameLine(150);
-          if (ImGui::SliderFloat("Speaker Pan##SpeakerPan", &state->wiimote_speaker_pan, -1.0f,
+          if (ImGui::SliderFloat(GvT("Speaker Pan##SpeakerPan"), &state->wiimote_speaker_pan, -1.0f,
                                  1.0f))
             config->SaveConfig();
-          if (ImGui::SliderFloat("Battery##Battery", &state->wiimote_battery, 0.0f, 1.0f))
+          if (ImGui::SliderFloat(GvT("Battery##Battery"), &state->wiimote_battery, 0.0f, 1.0f))
             config->SaveConfig();
-          ImGui::Checkbox("Upright Wii Remote##Upright", &state->wiimote_upright);
+          ImGui::Checkbox(GvT("Upright Wii Remote##Upright"), &state->wiimote_upright);
           ImGui::SameLine();
-          ImGui::Checkbox("Sideways Wii Remote##Sideways", &state->wiimote_sideways);
+          ImGui::Checkbox(GvT("Sideways Wii Remote##Sideways"), &state->wiimote_sideways);
           if (auto* optGroup = findGroup("Options"))
           {
             for (auto& cptr : optGroup->controls)
@@ -235,7 +236,7 @@ void ImGuiMappingWindow::Draw(int port, UIState* state)
         ImGui::EndTabItem();
       }
 
-      if (ImGui::BeginTabItem("Motion Simulation"))
+      if (ImGui::BeginTabItem(GvT("Motion Simulation")))
       {
         ImGuiStyle& style = ImGui::GetStyle();
         float footer_height = ImGui::GetFrameHeightWithSpacing() + style.ItemSpacing.y;
@@ -278,7 +279,7 @@ void ImGuiMappingWindow::Draw(int port, UIState* state)
 
       if (state->mappingWindowIsWii &&
           state->wiimote_extension == static_cast<int>(WiimoteEmu::ExtensionNumber::NUNCHUK) &&
-          ImGui::BeginTabItem("Extension Motion Simulation"))
+          ImGui::BeginTabItem(GvT("Extension Motion Simulation")))
       {
         auto findGroup = [&](const std::string& name) {
           for (auto& gp : controller->groups)
@@ -324,7 +325,7 @@ void ImGuiMappingWindow::Draw(int port, UIState* state)
       }
 
 #ifndef WINRT_XBOX  // Motion Input tab is only available on Platforms with motion controls
-      if (ImGui::BeginTabItem("Motion Input"))
+      if (ImGui::BeginTabItem(GvT("Motion Input")))
       {
         ImGuiStyle& style = ImGui::GetStyle();
         float footer_height = ImGui::GetFrameHeightWithSpacing() + style.ItemSpacing.y;
@@ -365,7 +366,7 @@ void ImGuiMappingWindow::Draw(int port, UIState* state)
       }
 
 #endif
-      if (ImGui::BeginTabItem("Extension"))
+      if (ImGui::BeginTabItem(GvT("Extension")))
       {
         ImGuiStyle& style = ImGui::GetStyle();
         float footer_height = ImGui::GetFrameHeightWithSpacing() + style.ItemSpacing.y;
@@ -460,7 +461,7 @@ void ImGuiMappingWindow::Draw(int port, UIState* state)
     }
     else
     {
-      if (ImGui::BeginTabItem("GameCube Controller"))
+      if (ImGui::BeginTabItem(GvT("GameCube Controller")))
       {
         ImGuiStyle& style = ImGui::GetStyle();
         float footer_height = ImGui::GetFrameHeightWithSpacing() + style.ItemSpacing.y;
@@ -509,13 +510,13 @@ void ImGuiMappingWindow::Draw(int port, UIState* state)
     ImGui::EndTabBar();
   }
 
-  if (ImGui::Button("Save", ImVec2(80, 0)))
+  if (ImGui::Button(GvT("Save"), ImVec2(80, 0)))
   {
     config->SaveConfig();
     state->showMappingWindow = false;
   }
   ImGui::SameLine();
-  if (ImGui::Button("Close", ImVec2(80, 0)))
+  if (ImGui::Button(GvT("Close"), ImVec2(80, 0)))
   {
     state->showMappingWindow = false;
   }

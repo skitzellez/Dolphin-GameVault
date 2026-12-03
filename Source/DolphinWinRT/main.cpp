@@ -31,6 +31,7 @@
 #include <Gamingdeviceinformation.h>
 
 #include "UICommon/GameFile.h"
+#include "UICommon/ImGuiMenu/GvLang.h"
 #include "UICommon/ImGuiMenu/ImGuiFrontend.h"
 #include "UICommon/ImGuiMenu/ImGuiNetplay.h"
 #include "UICommon/ImGuiMenu/WinRTKeyboard.h"
@@ -330,6 +331,21 @@ static void GvOpenLog()
     GvLog("stopped: an error nobody caught (std::terminate)");
     std::abort();
   });
+  // the menu in Game Vault's language (vault\language.txt in the shared folder: en, pt, es, fr, de, it)
+  {
+    std::string code;
+    if (std::FILE* f = _wfopen((GvSharedFolder() + L"\\vault\\language.txt").c_str(), L"rb"))
+    {
+      char b[16] = {};
+      std::fread(b, 1, sizeof(b) - 1, f);
+      std::fclose(f);
+      code = b;
+      while (!code.empty() && (code.back() == '\n' || code.back() == '\r' || code.back() == ' '))
+        code.pop_back();
+    }
+    GvLang::SetCode(code);
+    GvLog("menu language: " + (code.empty() ? std::string("en (Game Vault has not set one)") : code));
+  }
   GvRunState("running");
   const auto v = winrt::Windows::ApplicationModel::Package::Current().Id().Version();
   if (g_base && g_base->version >= 2 && g_base->top_version)

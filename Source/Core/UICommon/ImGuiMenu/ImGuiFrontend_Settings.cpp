@@ -10,6 +10,7 @@
 // Third-party
 #include <fmt/format.h>
 #include <imgui.h>
+#include "UICommon/ImGuiMenu/GvLang.h"
 #include <imgui_internal.h>
 
 // AudioCommon
@@ -100,35 +101,35 @@ void CreateGeneralTab(UIState* state)
   const Core::CPUThreadGuard guard(Core::System::GetInstance());
 
   bool dualCore = Config::Get(Config::MAIN_CPU_THREAD);
-  if (ImGui::Checkbox("Dual Core", &dualCore))
+  if (ImGui::Checkbox(GvT("Dual Core"), &dualCore))
   {
     Config::SetBaseOrCurrent(Config::MAIN_CPU_THREAD, dualCore);
     Config::Save();
   }
 
   bool SyncGPU = Config::Get(Config::MAIN_SYNC_GPU);
-  if (ImGui::Checkbox("Synchronize GPU Thread", &SyncGPU))
+  if (ImGui::Checkbox(GvT("Synchronize GPU Thread"), &SyncGPU))
   {
     Config::SetBaseOrCurrent(Config::MAIN_SYNC_GPU, SyncGPU);
     Config::Save();
   }
   
   bool cheats = Config::Get(Config::MAIN_ENABLE_CHEATS);
-  if (ImGui::Checkbox("Enable Cheats", &cheats))
+  if (ImGui::Checkbox(GvT("Enable Cheats"), &cheats))
   {
     Config::SetBaseOrCurrent(Config::MAIN_ENABLE_CHEATS, cheats);
     Config::Save();
   }
 
   bool mismatchedRegion = Config::Get(Config::MAIN_OVERRIDE_REGION_SETTINGS);
-  if (ImGui::Checkbox("Allow Mismatched Region Settings", &mismatchedRegion))
+  if (ImGui::Checkbox(GvT("Allow Mismatched Region Settings"), &mismatchedRegion))
   {
     Config::SetBaseOrCurrent(Config::MAIN_OVERRIDE_REGION_SETTINGS, mismatchedRegion);
     Config::Save();
   }
 
   bool changeDiscs = Config::Get(Config::MAIN_AUTO_DISC_CHANGE);
-  if (ImGui::Checkbox("Change Discs Automatically", &changeDiscs))
+  if (ImGui::Checkbox(GvT("Change Discs Automatically"), &changeDiscs))
   {
     Config::SetBaseOrCurrent(Config::MAIN_AUTO_DISC_CHANGE, changeDiscs);
     Config::Save();
@@ -144,7 +145,7 @@ void CreateGeneralTab(UIState* state)
   float current_speed = Config::Get(Config::MAIN_EMULATION_SPEED);
   static int current_speed_index = current_speed <= 0.0f ? 0 : static_cast<int>(current_speed * 10);
   
-  if (ImGui::Combo("Speed Limit", &current_speed_index, speed_limit_items,
+  if (ImGui::Combo(GvT("Speed Limit"), &current_speed_index, speed_limit_items,
                    IM_ARRAYSIZE(speed_limit_items)))
   {
     float new_speed = current_speed_index <= 0 ? 0.0f : current_speed_index * 0.1f;
@@ -153,33 +154,33 @@ void CreateGeneralTab(UIState* state)
   }
 
   const auto fallback = Config::Get(Config::MAIN_FALLBACK_REGION);
-  if (ImGui::CollapsingHeader("Fallback Region"))
+  if (ImGui::CollapsingHeader(GvT("Fallback Region")))
   {
-    if (ImGui::RadioButton("NTSC-J", fallback == DiscIO::Region::NTSC_J))
+    if (ImGui::RadioButton(GvT("NTSC-J"), fallback == DiscIO::Region::NTSC_J))
     {
       Config::SetBaseOrCurrent(Config::MAIN_FALLBACK_REGION, DiscIO::Region::NTSC_J);
       Config::Save();
     }
 
-    if (ImGui::RadioButton("NTSC-U", fallback == DiscIO::Region::NTSC_U))
+    if (ImGui::RadioButton(GvT("NTSC-U"), fallback == DiscIO::Region::NTSC_U))
     {
       Config::SetBaseOrCurrent(Config::MAIN_FALLBACK_REGION, DiscIO::Region::NTSC_U);
       Config::Save();
     }
 
-    if (ImGui::RadioButton("PAL", fallback == DiscIO::Region::PAL))
+    if (ImGui::RadioButton(GvT("PAL"), fallback == DiscIO::Region::PAL))
     {
       Config::SetBaseOrCurrent(Config::MAIN_FALLBACK_REGION, DiscIO::Region::PAL);
       Config::Save();
     }
 
-    if (ImGui::RadioButton("Unknown", fallback == DiscIO::Region::Unknown))
+    if (ImGui::RadioButton(GvT("Unknown"), fallback == DiscIO::Region::Unknown))
     {
       Config::SetBaseOrCurrent(Config::MAIN_FALLBACK_REGION, DiscIO::Region::Unknown);
       Config::Save();
     }
 
-    if (ImGui::RadioButton("NTSC-K", fallback == DiscIO::Region::NTSC_K))
+    if (ImGui::RadioButton(GvT("NTSC-K"), fallback == DiscIO::Region::NTSC_K))
     {
       Config::SetBaseOrCurrent(Config::MAIN_FALLBACK_REGION, DiscIO::Region::NTSC_K);
       Config::Save();
@@ -190,7 +191,7 @@ void CreateGeneralTab(UIState* state)
 void CreateInterfaceTab(UIState* state)
 {
   bool showOSD = Config::Get(Config::MAIN_OSD_MESSAGES);
-  if (ImGui::Checkbox("Show On-Screen Messages", &showOSD))
+  if (ImGui::Checkbox(GvT("Show On-Screen Messages"), &showOSD))
   {
     Config::SetBaseOrCurrent(Config::MAIN_OSD_MESSAGES, showOSD);
     Config::Save();
@@ -202,7 +203,7 @@ void CreateInterfaceTab(UIState* state)
   // no selected theme yet; reading its name closed Dolphin when a player opened this tab (1.1.9.112 reports)
   const std::string shown_theme = m_selected_theme ? m_selected_theme->GetName() :
                                                      Config::Get(Config::FRONTEND_SELECTED_THEME);
-  if (ImGui::BeginCombo("Theme", shown_theme.c_str()))
+  if (ImGui::BeginCombo(GvT("Theme"), shown_theme.c_str()))
   {
     for (auto& theme : m_themes)
     {
@@ -226,7 +227,7 @@ void CreateInterfaceTab(UIState* state)
       "Cyber Pink", "Mint Fresh"
     };
 
-    if (ImGui::Combo("Color Theme", &current_theme, theme_names, IM_ARRAYSIZE(theme_names)))
+    if (ImGui::Combo(GvT("Color Theme"), &current_theme, theme_names, IM_ARRAYSIZE(theme_names)))
     {
       ApplyColorTheme(current_theme);
 
@@ -237,81 +238,81 @@ void CreateInterfaceTab(UIState* state)
     }
     if (ImGui::IsItemHovered())
     {
-      ImGui::SetTooltip("Sets the style of Dolphin's user interface.\n"
-                       "If unsure, select Dark Theme.");
+      ImGui::SetTooltip(GvT("Sets the style of Dolphin's user interface.\n"
+                       "If unsure, select Dark Theme."));
     }
 
   bool useTitleDatabase = Config::Get(Config::MAIN_USE_BUILT_IN_TITLE_DATABASE);
-  if (ImGui::Checkbox("Use Built-In Database of Game Names", &useTitleDatabase))
+  if (ImGui::Checkbox(GvT("Use Built-In Database of Game Names"), &useTitleDatabase))
   {
     Config::SetBaseOrCurrent(Config::MAIN_USE_BUILT_IN_TITLE_DATABASE, useTitleDatabase);
     Config::Save();
   }
-  ImGui::TextWrapped("Use Dolphin's built-in database of game names instead of reading from "
-                     "the game files.\n\nIf unsure, leave this checked.");
+  ImGui::TextWrapped(GvT("Use Dolphin's built-in database of game names instead of reading from "
+                     "the game files.\n\nIf unsure, leave this checked."));
 
   bool disableScreensaver = Config::Get(Config::MAIN_DISABLE_SCREENSAVER);
-  if (ImGui::Checkbox("Disable Screensaver", &disableScreensaver))
+  if (ImGui::Checkbox(GvT("Disable Screensaver"), &disableScreensaver))
   {
     Config::SetBaseOrCurrent(Config::MAIN_DISABLE_SCREENSAVER, disableScreensaver);
     Config::Save();
   }
-  ImGui::TextWrapped("Disable the system screensaver while Dolphin is running.\n\n"
-                     "If unsure, leave this checked.");
+  ImGui::TextWrapped(GvT("Disable the system screensaver while Dolphin is running.\n\n"
+                     "If unsure, leave this checked."));
 
   bool focusedHotkeys = Config::Get(Config::MAIN_FOCUSED_HOTKEYS);
-  if (ImGui::Checkbox("Hotkeys Require Window Focus", &focusedHotkeys))
+  if (ImGui::Checkbox(GvT("Hotkeys Require Window Focus"), &focusedHotkeys))
   {
     Config::SetBaseOrCurrent(Config::MAIN_FOCUSED_HOTKEYS, focusedHotkeys);
     Config::Save();
   }
-  ImGui::TextWrapped("When checked, hotkeys will only work when Dolphin has focus.\n\n"
-                     "If unsure, leave this checked.");
+  ImGui::TextWrapped(GvT("When checked, hotkeys will only work when Dolphin has focus.\n\n"
+                     "If unsure, leave this checked."));
 
   bool confirmOnStop = Config::Get(Config::MAIN_CONFIRM_ON_STOP);
-  if (ImGui::Checkbox("Confirm on Stop", &confirmOnStop))
+  if (ImGui::Checkbox(GvT("Confirm on Stop"), &confirmOnStop))
   {
     Config::SetBaseOrCurrent(Config::MAIN_CONFIRM_ON_STOP, confirmOnStop);
     Config::Save();
   }
-  ImGui::TextWrapped("Show a confirmation dialog when stopping emulation.\n\n"
-                     "If unsure, leave this checked.");
+  ImGui::TextWrapped(GvT("Show a confirmation dialog when stopping emulation.\n\n"
+                     "If unsure, leave this checked."));
 
   bool timeTracking = Config::Get(Config::MAIN_TIME_TRACKING);
-  if (ImGui::Checkbox("Enable Play Time Tracking", &timeTracking))
+  if (ImGui::Checkbox(GvT("Enable Play Time Tracking"), &timeTracking))
   {
     Config::SetBaseOrCurrent(Config::MAIN_TIME_TRACKING, timeTracking);
     Config::Save();
   }
-  ImGui::TextWrapped("Track play time for games.\n\n"
-                     "If unsure, leave this checked.");
+  ImGui::TextWrapped(GvT("Track play time for games.\n\n"
+                     "If unsure, leave this checked."));
 
-  if (ImGui::CollapsingHeader("Advanced Interface Options"))
+  if (ImGui::CollapsingHeader(GvT("Advanced Interface Options")))
   {
     bool usePanicHandlers = Config::Get(Config::MAIN_USE_PANIC_HANDLERS);
-    if (ImGui::Checkbox("Use Panic Handlers", &usePanicHandlers))
+    if (ImGui::Checkbox(GvT("Use Panic Handlers"), &usePanicHandlers))
     {
       Config::SetBaseOrCurrent(Config::MAIN_USE_PANIC_HANDLERS, usePanicHandlers);
       Config::Save();
     }
-    ImGui::TextWrapped("Handle panic events (crashes) internally instead of letting the OS handle them. "
-                       "Useful for debugging.\n\nIf unsure, leave this checked.");
+    ImGui::TextWrapped(GvT("Handle panic events (crashes) internally instead of letting the OS handle them. "
+                       "Useful for debugging.\n\nIf unsure, leave this checked."));
 
     bool keepWindowOnTop = Config::Get(Config::MAIN_KEEP_WINDOW_ON_TOP);
-    if (ImGui::Checkbox("Keep Window on Top", &keepWindowOnTop))
+    if (ImGui::Checkbox(GvT("Keep Window on Top"), &keepWindowOnTop))
     {
       Config::SetBaseOrCurrent(Config::MAIN_KEEP_WINDOW_ON_TOP, keepWindowOnTop);
       Config::Save();
     }
-    ImGui::TextWrapped("Keep the Dolphin window on top of other windows.\n\n"
-                       "If unsure, leave this unchecked.");
+    ImGui::TextWrapped(GvT("Keep the Dolphin window on top of other windows.\n\n"
+                       "If unsure, leave this unchecked."));
   }
 }
 
 void CreateGraphicsTab(UIState* state)
 {
   const Core::CPUThreadGuard guard(Core::System::GetInstance());
-  if (ImGui::CollapsingHeader("General"))
+  if (ImGui::CollapsingHeader(GvT("General")))
   {
     // Add backend selection
     std::vector<std::string> backend_names;
@@ -332,7 +333,7 @@ void CreateGraphicsTab(UIState* state)
     }
 
     if (ImGui::Combo(
-            "Backend", &current_backend_idx,
+            GvT("Backend"), &current_backend_idx,
             [](void* data, int idx, const char** out_text) {
               auto* backends = static_cast<std::vector<std::string>*>(data);
               *out_text = backends->at(idx).c_str();
@@ -348,7 +349,7 @@ void CreateGraphicsTab(UIState* state)
     if (!g_backend_info.Adapters.empty())
     {
       int current_adapter = Config::Get(Config::GFX_ADAPTER);
-      if (ImGui::Combo("Adapter", &current_adapter, [](void* data, int idx, const char** out_text) {
+      if (ImGui::Combo(GvT("Adapter"), &current_adapter, [](void* data, int idx, const char** out_text) {
         auto* adapters = static_cast<std::vector<std::string>*>(data);
         *out_text = adapters->at(idx).c_str();
         return true;
@@ -361,7 +362,7 @@ void CreateGraphicsTab(UIState* state)
     */
 
     bool vSync = Config::Get(Config::GFX_VSYNC);
-    if (ImGui::Checkbox("V-Sync", &vSync))
+    if (ImGui::Checkbox(GvT("V-Sync"), &vSync))
     {
       Config::SetBaseOrCurrent(Config::GFX_VSYNC, vSync);
       Config::Save();
@@ -392,7 +393,7 @@ void CreateGraphicsTab(UIState* state)
           break;
         }
 
-        if (ImGui::Combo("Aspect Ratio", &aspect_idx, aspect_items, IM_ARRAYSIZE(aspect_items)))
+        if (ImGui::Combo(GvT("Aspect Ratio"), &aspect_idx, aspect_items, IM_ARRAYSIZE(aspect_items)))
         {
           switch (aspect_idx)
           {
@@ -425,7 +426,7 @@ void CreateGraphicsTab(UIState* state)
                               "8x Native (5120x4224) for 5K"};
 
     int ir_idx = Config::Get(Config::GFX_EFB_SCALE);
-    if (ImGui::Combo("Internal Resolution", &ir_idx, ir_items, IM_ARRAYSIZE(ir_items)))
+    if (ImGui::Combo(GvT("Internal Resolution"), &ir_idx, ir_items, IM_ARRAYSIZE(ir_items)))
     {
       Config::SetBase(Config::GFX_EFB_SCALE, ir_idx);
       Config::Save();
@@ -451,7 +452,7 @@ void CreateGraphicsTab(UIState* state)
           break;
         }
 
-        if (ImGui::Combo("Shader Compilation Mode", &shader_idx, shader_items, IM_ARRAYSIZE(shader_items)))
+        if (ImGui::Combo(GvT("Shader Compilation Mode"), &shader_idx, shader_items, IM_ARRAYSIZE(shader_items)))
         {
           switch (shader_idx)
           {
@@ -470,91 +471,91 @@ void CreateGraphicsTab(UIState* state)
           }
           Config::Save();
         }
-        ImGui::TextWrapped("Specialized: Ubershaders are never used. Hybrid: Ubershaders prevent stuttering during compilation. Exclusive: Always use ubershaders. Skip Drawing: Prevents stuttering by not rendering waiting objects.");
+        ImGui::TextWrapped(GvT("Specialized: Ubershaders are never used. Hybrid: Ubershaders prevent stuttering during compilation. Exclusive: Always use ubershaders. Skip Drawing: Prevents stuttering by not rendering waiting objects."));
 
         bool waitForCompile = Config::Get(Config::GFX_WAIT_FOR_SHADERS_BEFORE_STARTING);
-        if (ImGui::Checkbox("Compile Shaders Before Starting", &waitForCompile))
+        if (ImGui::Checkbox(GvT("Compile Shaders Before Starting"), &waitForCompile))
         {
           Config::SetBaseOrCurrent(Config::GFX_WAIT_FOR_SHADERS_BEFORE_STARTING, waitForCompile);
           Config::Save();
         }
-        ImGui::TextWrapped("Waits for all shaders to finish compiling before starting a game.");
+        ImGui::TextWrapped(GvT("Waits for all shaders to finish compiling before starting a game."));
 
     bool shaderCache = Config::Get(Config::GFX_SHADER_CACHE);
-    if (ImGui::Checkbox("Shader Cache", &shaderCache))
+    if (ImGui::Checkbox(GvT("Shader Cache"), &shaderCache))
     {
       Config::SetBaseOrCurrent(Config::GFX_SHADER_CACHE, shaderCache);
       Config::Save();
     }
   }
 
-  if (ImGui::CollapsingHeader("Enhancements"))
+  if (ImGui::CollapsingHeader(GvT("Enhancements")))
   {
     bool perPixelLighting = Config::Get(Config::GFX_ENABLE_PIXEL_LIGHTING);
-    if (ImGui::Checkbox("Per-Pixel Lighting", &perPixelLighting))
+    if (ImGui::Checkbox(GvT("Per-Pixel Lighting"), &perPixelLighting))
     {
       Config::SetBaseOrCurrent(Config::GFX_ENABLE_PIXEL_LIGHTING, perPixelLighting);
       Config::Save();
     }
 
     bool disableFog = Config::Get(Config::GFX_DISABLE_FOG);
-    if (ImGui::Checkbox("Disable Fog", &disableFog))
+    if (ImGui::Checkbox(GvT("Disable Fog"), &disableFog))
     {
       Config::SetBaseOrCurrent(Config::GFX_DISABLE_FOG, disableFog);
       Config::Save();
     }
 
     bool disableCopyFilter = Config::Get(Config::GFX_ENHANCE_DISABLE_COPY_FILTER);
-    if (ImGui::Checkbox("Disable Copy Filter", &disableCopyFilter))
+    if (ImGui::Checkbox(GvT("Disable Copy Filter"), &disableCopyFilter))
     {
       Config::SetBaseOrCurrent(Config::GFX_ENHANCE_DISABLE_COPY_FILTER, disableCopyFilter);
       Config::Save();
     }
 
     bool forceTrueColor = Config::Get(Config::GFX_ENHANCE_FORCE_TRUE_COLOR);
-    if (ImGui::Checkbox("Force True Color", &forceTrueColor))
+    if (ImGui::Checkbox(GvT("Force True Color"), &forceTrueColor))
     {
       Config::SetBaseOrCurrent(Config::GFX_ENHANCE_FORCE_TRUE_COLOR, forceTrueColor);
           Config::Save();
         }
-        ImGui::TextWrapped("Disables the blending of adjacent rows when copying the EFB. May improve quality in some cases.");
+        ImGui::TextWrapped(GvT("Disables the blending of adjacent rows when copying the EFB. May improve quality in some cases."));
 
     bool arbitraryMipmapDetection = Config::Get(Config::GFX_ENHANCE_ARBITRARY_MIPMAP_DETECTION);
-    if (ImGui::Checkbox("Arbitrary Mipmap Detection", &arbitraryMipmapDetection))
+    if (ImGui::Checkbox(GvT("Arbitrary Mipmap Detection"), &arbitraryMipmapDetection))
     {
       Config::SetBaseOrCurrent(Config::GFX_ENHANCE_ARBITRARY_MIPMAP_DETECTION,
                                arbitraryMipmapDetection);
           Config::Save();
         }
-        ImGui::TextWrapped("Enables detection of arbitrary mipmaps, which some games use for special distance-based effects.");
+        ImGui::TextWrapped(GvT("Enables detection of arbitrary mipmaps, which some games use for special distance-based effects."));
 
     if (arbitraryMipmapDetection)
     {
       float threshold = Config::Get(Config::GFX_ENHANCE_ARBITRARY_MIPMAP_DETECTION_THRESHOLD);
-      if (ImGui::SliderFloat("Mipmap Detection Threshold", &threshold, 1.0f, 50.0f, "%.1f"))
+      if (ImGui::SliderFloat(GvT("Mipmap Detection Threshold"), &threshold, 1.0f, 50.0f, "%.1f"))
       {
         Config::SetBaseOrCurrent(Config::GFX_ENHANCE_ARBITRARY_MIPMAP_DETECTION_THRESHOLD,
                                  threshold);
         Config::Save();
       }
-      ImGui::TextWrapped("Adjusts the threshold for detecting arbitrary mipmaps. Higher values "
-                         "increase detection sensitivity but may cause false positives.");
+      ImGui::TextWrapped(GvT("Adjusts the threshold for detecting arbitrary mipmaps. Higher values "
+                         "increase detection sensitivity but may cause false positives."));
     }
 
 #ifndef WINRT_XBOX  // I don't have a hdr impl yet for UWP.
     bool hdrOutput = Config::Get(Config::GFX_ENHANCE_HDR_OUTPUT);
-    if (ImGui::Checkbox("HDR Output", &hdrOutput))
+    if (ImGui::Checkbox(GvT("HDR Output"), &hdrOutput))
     {
       Config::SetBaseOrCurrent(Config::GFX_ENHANCE_HDR_OUTPUT, hdrOutput);
       Config::Save();
     }
     ImGui::TextWrapped(
-        "Enables HDR output when supported by the display. Requires a compatible GPU and display.");
+        GvT("Enables HDR output when supported by the display. Requires a compatible GPU and display."));
 #endif
     const char* anisolevel_items[] = {"1x", "2x", "4x", "8x", "16x"};
     auto aniso = Config::Get(Config::GFX_ENHANCE_MAX_ANISOTROPY);
     int aniso_idx = static_cast<int>(aniso);
-    if (ImGui::Combo("Anisotropic Filtering", &aniso_idx, anisolevel_items,
+    if (ImGui::Combo(GvT("Anisotropic Filtering"), &aniso_idx, anisolevel_items,
                      IM_ARRAYSIZE(anisolevel_items)))
     {
       Config::SetBaseOrCurrent(Config::GFX_ENHANCE_MAX_ANISOTROPY,
@@ -563,13 +564,13 @@ void CreateGraphicsTab(UIState* state)
     }
 
     bool ssaa = Config::Get(Config::GFX_SSAA);
-    if (ImGui::RadioButton("MSAA", !ssaa))
+    if (ImGui::RadioButton(GvT("MSAA"), !ssaa))
     {
       Config::SetBaseOrCurrent(Config::GFX_SSAA, false);
       Config::Save();
     }
 
-    if (ImGui::RadioButton("SSAA", ssaa))
+    if (ImGui::RadioButton(GvT("SSAA"), ssaa))
     {
       Config::SetBaseOrCurrent(Config::GFX_SSAA, true);
       Config::Save();
@@ -578,49 +579,49 @@ void CreateGraphicsTab(UIState* state)
     const char* aalevel_items[] = {"None", "2x", "4x", "8x"};
     auto msaa = Config::Get(Config::GFX_MSAA);
     int msaa_idx = msaa;
-    if (ImGui::Combo("MSAA Level", &msaa_idx, aalevel_items, IM_ARRAYSIZE(aalevel_items)))
+    if (ImGui::Combo(GvT("MSAA Level"), &msaa_idx, aalevel_items, IM_ARRAYSIZE(aalevel_items)))
     {
       Config::SetBaseOrCurrent(Config::GFX_MSAA, msaa_idx);
       Config::Save();
     }
   }
 
-  if (ImGui::CollapsingHeader("Hacks"))
+  if (ImGui::CollapsingHeader(GvT("Hacks")))
   {
-    if (ImGui::CollapsingHeader("Embedded Frame Buffer (EFB)"))
+    if (ImGui::CollapsingHeader(GvT("Embedded Frame Buffer (EFB)")))
     {
       bool skipEfbCpu = Config::Get(Config::GFX_HACK_EFB_ACCESS_ENABLE);
-      if (ImGui::Checkbox("Enable EFB Access from CPU", &skipEfbCpu))
+      if (ImGui::Checkbox(GvT("Enable EFB Access from CPU"), &skipEfbCpu))
       {
         Config::SetBaseOrCurrent(Config::GFX_HACK_EFB_ACCESS_ENABLE, skipEfbCpu);
         Config::Save();
       }
 
         bool ignoreFormatChanges = Config::Get(Config::GFX_HACK_EFB_EMULATE_FORMAT_CHANGES);
-        if (ImGui::Checkbox("Emulate Format Changes", &ignoreFormatChanges))
+        if (ImGui::Checkbox(GvT("Emulate Format Changes"), &ignoreFormatChanges))
         {
           Config::SetBaseOrCurrent(Config::GFX_HACK_EFB_EMULATE_FORMAT_CHANGES, ignoreFormatChanges);
           Config::Save();
         }
-        ImGui::TextWrapped("Emulates EFB format changes in software. Required for some games to render correctly.");
+        ImGui::TextWrapped(GvT("Emulates EFB format changes in software. Required for some games to render correctly."));
 
         bool storeEfbCopies = Config::Get(Config::GFX_HACK_SKIP_EFB_COPY_TO_RAM);
-        if (ImGui::Checkbox("Store EFB Copies to Texture Only", &storeEfbCopies))
+        if (ImGui::Checkbox(GvT("Store EFB Copies to Texture Only"), &storeEfbCopies))
         {
           Config::SetBaseOrCurrent(Config::GFX_HACK_SKIP_EFB_COPY_TO_RAM, storeEfbCopies);
           Config::Save();
         }
-        ImGui::TextWrapped("Stores EFB copies in GPU texture objects instead of RAM. Improves performance but breaks some games.");
+        ImGui::TextWrapped(GvT("Stores EFB copies in GPU texture objects instead of RAM. Improves performance but breaks some games."));
 
       bool deferEfbCopies = Config::Get(Config::GFX_HACK_DEFER_EFB_COPIES);
-      if (ImGui::Checkbox("Defer EFB Copies to RAM", &deferEfbCopies))
+      if (ImGui::Checkbox(GvT("Defer EFB Copies to RAM"), &deferEfbCopies))
       {
         Config::SetBaseOrCurrent(Config::GFX_HACK_DEFER_EFB_COPIES, deferEfbCopies);
         Config::Save();
       }
     }
 
-    if (ImGui::CollapsingHeader("Texture Cache"))
+    if (ImGui::CollapsingHeader(GvT("Texture Cache")))
       {
         int accuracy = Config::Get(Config::GFX_SAFE_TEXTURE_CACHE_COLOR_SAMPLES);
 
@@ -631,7 +632,7 @@ void CreateGraphicsTab(UIState* state)
           slider_index = 2;
 
         const char* accuracy_labels[] = {"Safe (0)", "Normal (512)", "Fast (128)"};
-        if (ImGui::Combo("Texture Cache Accuracy", &slider_index, accuracy_labels, 3))
+        if (ImGui::Combo(GvT("Texture Cache Accuracy"), &slider_index, accuracy_labels, 3))
         {
           int new_accuracy = 0;
           if (slider_index == 1)
@@ -642,74 +643,74 @@ void CreateGraphicsTab(UIState* state)
           Config::SetBaseOrCurrent(Config::GFX_SAFE_TEXTURE_CACHE_COLOR_SAMPLES, new_accuracy);
           Config::Save();
         }
-        ImGui::TextWrapped("Adjusts how often the texture cache is invalidated. Safe provides most compatibility.");
+        ImGui::TextWrapped(GvT("Adjusts how often the texture cache is invalidated. Safe provides most compatibility."));
 
       bool gpuTextureDecoding = Config::Get(Config::GFX_ENABLE_GPU_TEXTURE_DECODING);
-      if (ImGui::Checkbox("GPU Texture Decoding", &gpuTextureDecoding))
+      if (ImGui::Checkbox(GvT("GPU Texture Decoding"), &gpuTextureDecoding))
       {
         Config::SetBaseOrCurrent(Config::GFX_ENABLE_GPU_TEXTURE_DECODING, gpuTextureDecoding);
         Config::Save();
       }
     }
 
-    if (ImGui::CollapsingHeader("External Frame Buffer (XFB)"))
+    if (ImGui::CollapsingHeader(GvT("External Frame Buffer (XFB)")))
     {
       bool storeXfbCopies = Config::Get(Config::GFX_HACK_SKIP_XFB_COPY_TO_RAM);
-      if (ImGui::Checkbox("Store XFB Copies to Texture Only", &storeXfbCopies))
+      if (ImGui::Checkbox(GvT("Store XFB Copies to Texture Only"), &storeXfbCopies))
       {
         Config::SetBaseOrCurrent(Config::GFX_HACK_SKIP_XFB_COPY_TO_RAM, storeXfbCopies);
         Config::Save();
       }
 
       bool immediateXfb = Config::Get(Config::GFX_HACK_IMMEDIATE_XFB);
-      if (ImGui::Checkbox("Immediately Present XFB", &immediateXfb))
+      if (ImGui::Checkbox(GvT("Immediately Present XFB"), &immediateXfb))
       {
         Config::SetBaseOrCurrent(Config::GFX_HACK_IMMEDIATE_XFB, immediateXfb);
         Config::Save();
       }
 
       bool skipDuplicateXfbs = Config::Get(Config::GFX_HACK_SKIP_DUPLICATE_XFBS);
-      if (ImGui::Checkbox("Skip Presenting Duplicate Frames", &skipDuplicateXfbs))
+      if (ImGui::Checkbox(GvT("Skip Presenting Duplicate Frames"), &skipDuplicateXfbs))
       {
         Config::SetBaseOrCurrent(Config::GFX_HACK_SKIP_DUPLICATE_XFBS, skipDuplicateXfbs);
         Config::Save();
       }
     }
 
-    if (ImGui::CollapsingHeader("Other"))
+    if (ImGui::CollapsingHeader(GvT("Other")))
       {
         bool fastDepthCalculation = Config::Get(Config::GFX_FAST_DEPTH_CALC);
-        if (ImGui::Checkbox("Fast Depth Calculation", &fastDepthCalculation))
+        if (ImGui::Checkbox(GvT("Fast Depth Calculation"), &fastDepthCalculation))
         {
           Config::SetBaseOrCurrent(Config::GFX_FAST_DEPTH_CALC, fastDepthCalculation);
           Config::Save();
         }
-        ImGui::TextWrapped("Uses a less accurate algorithm to calculate depth values.");
+        ImGui::TextWrapped(GvT("Uses a less accurate algorithm to calculate depth values."));
 
         bool enableBoundingBox = Config::Get(Config::GFX_HACK_BBOX_ENABLE);
-        if (ImGui::Checkbox("Enable Bounding Box", &enableBoundingBox))
+        if (ImGui::Checkbox(GvT("Enable Bounding Box"), &enableBoundingBox))
         {
           Config::SetBaseOrCurrent(Config::GFX_HACK_BBOX_ENABLE, enableBoundingBox);
           Config::Save();
         }
-        ImGui::TextWrapped("Enables bounding box emulation. Required for some games.");
+        ImGui::TextWrapped(GvT("Enables bounding box emulation. Required for some games."));
 
       bool vertexRounding = Config::Get(Config::GFX_HACK_VERTEX_ROUNDING);
-      if (ImGui::Checkbox("Vertex Rounding", &vertexRounding))
+      if (ImGui::Checkbox(GvT("Vertex Rounding"), &vertexRounding))
       {
         Config::SetBaseOrCurrent(Config::GFX_HACK_VERTEX_ROUNDING, vertexRounding);
         Config::Save();
       }
 
       bool saveTextureCacheState = Config::Get(Config::GFX_SAVE_TEXTURE_CACHE_TO_STATE);
-      if (ImGui::Checkbox("Save Texture Cache to State", &saveTextureCacheState))
+      if (ImGui::Checkbox(GvT("Save Texture Cache to State"), &saveTextureCacheState))
       {
         Config::SetBaseOrCurrent(Config::GFX_SAVE_TEXTURE_CACHE_TO_STATE, saveTextureCacheState);
         Config::Save();
       }
 
         bool viSkip = Config::Get(Config::GFX_HACK_VI_SKIP);
-        if (ImGui::Checkbox("VBI Skip", &viSkip))
+        if (ImGui::Checkbox(GvT("VBI Skip"), &viSkip))
         {
           Config::SetBaseOrCurrent(Config::GFX_HACK_VI_SKIP, viSkip);
           Config::Save();
@@ -717,175 +718,175 @@ void CreateGraphicsTab(UIState* state)
     }
   }
 
-  if (ImGui::CollapsingHeader("Advanced"))
+  if (ImGui::CollapsingHeader(GvT("Advanced")))
   {
-    if (ImGui::CollapsingHeader("Performance Statistics"))
+    if (ImGui::CollapsingHeader(GvT("Performance Statistics")))
     {
       bool showFps = Config::Get(Config::GFX_SHOW_FPS);
-      if (ImGui::Checkbox("Show FPS", &showFps))
+      if (ImGui::Checkbox(GvT("Show FPS"), &showFps))
       {
         Config::SetBaseOrCurrent(Config::GFX_SHOW_FPS, showFps);
         Config::Save();
       }
 
         bool showFTimes = Config::Get(Config::GFX_SHOW_FTIMES);
-        if (ImGui::Checkbox("Show Frame Times", &showFTimes))
+        if (ImGui::Checkbox(GvT("Show Frame Times"), &showFTimes))
         {
           Config::SetBaseOrCurrent(Config::GFX_SHOW_FTIMES, showFTimes);
           Config::Save();
         }
 
       bool showVps = Config::Get(Config::GFX_SHOW_VPS);
-      if (ImGui::Checkbox("Show VPS", &showVps))
+      if (ImGui::Checkbox(GvT("Show VPS"), &showVps))
       {
         Config::SetBaseOrCurrent(Config::GFX_SHOW_VPS, showVps);
         Config::Save();
       }
 
         bool showVTimes = Config::Get(Config::GFX_SHOW_VTIMES);
-        if (ImGui::Checkbox("Show VI Times", &showVTimes))
+        if (ImGui::Checkbox(GvT("Show VI Times"), &showVTimes))
         {
           Config::SetBaseOrCurrent(Config::GFX_SHOW_VTIMES, showVTimes);
           Config::Save();
         }
 
       bool showSpeed = Config::Get(Config::GFX_SHOW_SPEED);
-      if (ImGui::Checkbox("Show Speed", &showSpeed))
+      if (ImGui::Checkbox(GvT("Show Speed"), &showSpeed))
       {
         Config::SetBaseOrCurrent(Config::GFX_SHOW_SPEED, showSpeed);
         Config::Save();
       }
 
       bool showSpeedColors = Config::Get(Config::GFX_SHOW_SPEED_COLORS);
-      if (ImGui::Checkbox("Show Speed Colors", &showSpeedColors))
+      if (ImGui::Checkbox(GvT("Show Speed Colors"), &showSpeedColors))
       {
         Config::SetBaseOrCurrent(Config::GFX_SHOW_SPEED_COLORS, showSpeedColors);
         Config::Save();
       }
 
       bool overlayStats = Config::Get(Config::GFX_OVERLAY_STATS);
-      if (ImGui::Checkbox("Show Rendering Statistics", &overlayStats))
+      if (ImGui::Checkbox(GvT("Show Rendering Statistics"), &overlayStats))
       {
         Config::SetBaseOrCurrent(Config::GFX_OVERLAY_STATS, overlayStats);
         Config::Save();
       }
 
         bool projStats = Config::Get(Config::GFX_OVERLAY_PROJ_STATS);
-        if (ImGui::Checkbox("Show Projection Statistics", &projStats))
+        if (ImGui::Checkbox(GvT("Show Projection Statistics"), &projStats))
         {
           Config::SetBaseOrCurrent(Config::GFX_OVERLAY_PROJ_STATS, projStats);
           Config::Save();
         }
 
         bool scissorStats = Config::Get(Config::GFX_OVERLAY_SCISSOR_STATS);
-        if (ImGui::Checkbox("Show Scissor Statistics", &scissorStats))
+        if (ImGui::Checkbox(GvT("Show Scissor Statistics"), &scissorStats))
         {
           Config::SetBaseOrCurrent(Config::GFX_OVERLAY_SCISSOR_STATS, scissorStats);
           Config::Save();
         }
 
       bool logRenderTime = Config::Get(Config::GFX_LOG_RENDER_TIME_TO_FILE);
-      if (ImGui::Checkbox("Log Render Time to File", &logRenderTime))
+      if (ImGui::Checkbox(GvT("Log Render Time to File"), &logRenderTime))
       {
         Config::SetBaseOrCurrent(Config::GFX_LOG_RENDER_TIME_TO_FILE, logRenderTime);
         Config::Save();
       }
     }
 
-    if (ImGui::CollapsingHeader("Debugging"))
+    if (ImGui::CollapsingHeader(GvT("Debugging")))
     {
       bool enableWireframe = Config::Get(Config::GFX_ENABLE_WIREFRAME);
-      if (ImGui::Checkbox("Enable Wireframe", &enableWireframe))
+      if (ImGui::Checkbox(GvT("Enable Wireframe"), &enableWireframe))
       {
         Config::SetBaseOrCurrent(Config::GFX_ENABLE_WIREFRAME, enableWireframe);
         Config::Save();
       }
 
       bool showProjStats = Config::Get(Config::GFX_OVERLAY_PROJ_STATS);
-      if (ImGui::Checkbox("Show Projection Statistics", &showProjStats))
+      if (ImGui::Checkbox(GvT("Show Projection Statistics"), &showProjStats))
       {
         Config::SetBaseOrCurrent(Config::GFX_OVERLAY_PROJ_STATS, showProjStats);
         Config::Save();
       }
 
       bool enableFormatOverlay = Config::Get(Config::GFX_TEXFMT_OVERLAY_ENABLE);
-      if (ImGui::Checkbox("Texture Format Overlay", &enableFormatOverlay))
+      if (ImGui::Checkbox(GvT("Texture Format Overlay"), &enableFormatOverlay))
       {
         Config::SetBaseOrCurrent(Config::GFX_TEXFMT_OVERLAY_ENABLE, enableFormatOverlay);
         Config::Save();
       }
 
       bool enableApiValidation = Config::Get(Config::GFX_ENABLE_VALIDATION_LAYER);
-      if (ImGui::Checkbox("Enable API Validation Layers", &enableApiValidation))
+      if (ImGui::Checkbox(GvT("Enable API Validation Layers"), &enableApiValidation))
       {
         Config::SetBaseOrCurrent(Config::GFX_ENABLE_VALIDATION_LAYER, enableApiValidation);
         Config::Save();
       }
     }
 
-    if (ImGui::CollapsingHeader("Utility"))
+    if (ImGui::CollapsingHeader(GvT("Utility")))
     {
       bool loadCustomTextures = Config::Get(Config::GFX_HIRES_TEXTURES);
-      if (ImGui::Checkbox("Load Custom Textures", &loadCustomTextures))
+      if (ImGui::Checkbox(GvT("Load Custom Textures"), &loadCustomTextures))
       {
         Config::SetBaseOrCurrent(Config::GFX_HIRES_TEXTURES, loadCustomTextures);
         Config::Save();
       }
 
       bool prefetchCustomTextures = Config::Get(Config::GFX_CACHE_HIRES_TEXTURES);
-      if (ImGui::Checkbox("Prefetch Custom Textures", &prefetchCustomTextures))
+      if (ImGui::Checkbox(GvT("Prefetch Custom Textures"), &prefetchCustomTextures))
       {
         Config::SetBaseOrCurrent(Config::GFX_CACHE_HIRES_TEXTURES, prefetchCustomTextures);
         Config::Save();
       }
 
       bool disableVramCopies = Config::Get(Config::GFX_HACK_DISABLE_COPY_TO_VRAM);
-      if (ImGui::Checkbox("Disable EFB VRAM Copies", &disableVramCopies))
+      if (ImGui::Checkbox(GvT("Disable EFB VRAM Copies"), &disableVramCopies))
       {
         Config::SetBaseOrCurrent(Config::GFX_HACK_DISABLE_COPY_TO_VRAM, disableVramCopies);
         Config::Save();
       }
 
       bool enableGraphicsMods = Config::Get(Config::GFX_MODS_ENABLE);
-      if (ImGui::Checkbox("Enable Graphics Mods", &enableGraphicsMods))
+      if (ImGui::Checkbox(GvT("Enable Graphics Mods"), &enableGraphicsMods))
       {
         Config::SetBaseOrCurrent(Config::GFX_MODS_ENABLE, enableGraphicsMods);
         Config::Save();
       }
     }
 
-    if (ImGui::CollapsingHeader("Texture Dumping"))
+    if (ImGui::CollapsingHeader(GvT("Texture Dumping")))
     {
       bool dumpTextures = Config::Get(Config::GFX_DUMP_TEXTURES);
-      if (ImGui::Checkbox("Enable", &dumpTextures))
+      if (ImGui::Checkbox(GvT("Enable"), &dumpTextures))
       {
         Config::SetBaseOrCurrent(Config::GFX_DUMP_TEXTURES, dumpTextures);
         Config::Save();
       }
 
       bool dumpBaseTextures = Config::Get(Config::GFX_DUMP_BASE_TEXTURES);
-      if (ImGui::Checkbox("Dump Base Textures", &dumpBaseTextures))
+      if (ImGui::Checkbox(GvT("Dump Base Textures"), &dumpBaseTextures))
       {
         Config::SetBaseOrCurrent(Config::GFX_DUMP_BASE_TEXTURES, dumpBaseTextures);
         Config::Save();
       }
 
       bool dumpMipTextures = Config::Get(Config::GFX_DUMP_MIP_TEXTURES);
-      if (ImGui::Checkbox("Dump Mip Maps", &dumpMipTextures))
+      if (ImGui::Checkbox(GvT("Dump Mip Maps"), &dumpMipTextures))
       {
         Config::SetBaseOrCurrent(Config::GFX_DUMP_MIP_TEXTURES, dumpMipTextures);
         Config::Save();
       }
     }
 
-    if (ImGui::CollapsingHeader("Frame Dumping"))
+    if (ImGui::CollapsingHeader(GvT("Frame Dumping")))
     {
       const char* resolution_items[] = {"Window Resolution",
                                         "Aspect Ratio Corrected Internal Resolution",
                                         "Raw Internal Resolution"};
       auto resolution_type = Config::Get(Config::GFX_FRAME_DUMPS_RESOLUTION_TYPE);
       int resolution_idx = static_cast<int>(resolution_type);
-      if (ImGui::Combo("Resolution Type", &resolution_idx, resolution_items,
+      if (ImGui::Combo(GvT("Resolution Type"), &resolution_idx, resolution_items,
                        IM_ARRAYSIZE(resolution_items)))
       {
         Config::SetBaseOrCurrent(Config::GFX_FRAME_DUMPS_RESOLUTION_TYPE,
@@ -894,17 +895,17 @@ void CreateGraphicsTab(UIState* state)
       }
 
       int pngCompression = Config::Get(Config::GFX_PNG_COMPRESSION_LEVEL);
-      if (ImGui::SliderInt("PNG Compression Level", &pngCompression, 0, 9))
+      if (ImGui::SliderInt(GvT("PNG Compression Level"), &pngCompression, 0, 9))
       {
         Config::SetBaseOrCurrent(Config::GFX_PNG_COMPRESSION_LEVEL, pngCompression);
         Config::Save();
       }
     }
 
-    if (ImGui::CollapsingHeader("Misc"))
+    if (ImGui::CollapsingHeader(GvT("Misc")))
     {
       bool enableProgScan = Config::Get(Config::SYSCONF_PROGRESSIVE_SCAN);
-      if (ImGui::Checkbox("Enable Progressive Scan", &enableProgScan))
+      if (ImGui::Checkbox(GvT("Enable Progressive Scan"), &enableProgScan))
       {
         Config::SetBaseOrCurrent(Config::SYSCONF_PROGRESSIVE_SCAN, enableProgScan);
         Config::Save();
@@ -912,39 +913,39 @@ void CreateGraphicsTab(UIState* state)
 
 #ifndef WINRT_XBOX  // This currently only works on the Vulkan backend
         bool backendMultithreading = Config::Get(Config::GFX_BACKEND_MULTITHREADING);
-        if (ImGui::Checkbox("Backend Multithreading", &backendMultithreading))
+        if (ImGui::Checkbox(GvT("Backend Multithreading"), &backendMultithreading))
         {
           Config::SetBaseOrCurrent(Config::GFX_BACKEND_MULTITHREADING, backendMultithreading);
           Config::Save();
         }
-        ImGui::TextWrapped("Enables multithreaded command submission. Currently only works with Vulkan backend.");
+        ImGui::TextWrapped(GvT("Enables multithreaded command submission. Currently only works with Vulkan backend."));
 #endif
 
         int commandBufferInterval = Config::Get(Config::GFX_COMMAND_BUFFER_EXECUTE_INTERVAL);
-        if (ImGui::SliderInt("Command Buffer Execute Interval", &commandBufferInterval, 0, 1000))
+        if (ImGui::SliderInt(GvT("Command Buffer Execute Interval"), &commandBufferInterval, 0, 1000))
         {
           Config::SetBaseOrCurrent(Config::GFX_COMMAND_BUFFER_EXECUTE_INTERVAL, commandBufferInterval);
           Config::Save();
         }
-        ImGui::TextWrapped("Submits command buffers every N draw calls. Lower values may reduce latency.");
+        ImGui::TextWrapped(GvT("Submits command buffers every N draw calls. Lower values may reduce latency."));
 
         int shaderCompilerThreads = Config::Get(Config::GFX_SHADER_COMPILER_THREADS);
-        if (ImGui::SliderInt("Shader Compiler Threads", &shaderCompilerThreads, 1, 8))
+        if (ImGui::SliderInt(GvT("Shader Compiler Threads"), &shaderCompilerThreads, 1, 8))
         {
           Config::SetBaseOrCurrent(Config::GFX_SHADER_COMPILER_THREADS, shaderCompilerThreads);
           Config::Save();
         }
 
         int shaderPrecompilerThreads = Config::Get(Config::GFX_SHADER_PRECOMPILER_THREADS);
-        if (ImGui::SliderInt("Shader Precompiler Threads", &shaderPrecompilerThreads, -1, 8))
+        if (ImGui::SliderInt(GvT("Shader Precompiler Threads"), &shaderPrecompilerThreads, -1, 8))
         {
           Config::SetBaseOrCurrent(Config::GFX_SHADER_PRECOMPILER_THREADS, shaderPrecompilerThreads);
           Config::Save();
         }
-        ImGui::TextWrapped("-1 = Automatic, 0 = Disabled, >0 = Specific number of threads");
+        ImGui::TextWrapped(GvT("-1 = Automatic, 0 = Disabled, >0 = Specific number of threads"));
 
       bool preferVsForLinePoint = Config::Get(Config::GFX_PREFER_VS_FOR_LINE_POINT_EXPANSION);
-      if (ImGui::Checkbox("Prefer VS for Point/Line Expansion", &preferVsForLinePoint))
+      if (ImGui::Checkbox(GvT("Prefer VS for Point/Line Expansion"), &preferVsForLinePoint))
       {
         Config::SetBaseOrCurrent(Config::GFX_PREFER_VS_FOR_LINE_POINT_EXPANSION,
                                  preferVsForLinePoint);
@@ -952,24 +953,24 @@ void CreateGraphicsTab(UIState* state)
       }
 
       bool cpuCull = Config::Get(Config::GFX_CPU_CULL);
-      if (ImGui::Checkbox("Cull Vertices on the CPU", &cpuCull))
+      if (ImGui::Checkbox(GvT("Cull Vertices on the CPU"), &cpuCull))
       {
         Config::SetBaseOrCurrent(Config::GFX_CPU_CULL, cpuCull);
         Config::Save();
       }
     }
 
-    if (ImGui::CollapsingHeader("Experimental"))
+    if (ImGui::CollapsingHeader(GvT("Experimental")))
     {
       bool deferEfbAccess = Config::Get(Config::GFX_HACK_EFB_DEFER_INVALIDATION);
-      if (ImGui::Checkbox("Defer EFB Cache Invalidation", &deferEfbAccess))
+      if (ImGui::Checkbox(GvT("Defer EFB Cache Invalidation"), &deferEfbAccess))
       {
         Config::SetBaseOrCurrent(Config::GFX_HACK_EFB_DEFER_INVALIDATION, deferEfbAccess);
         Config::Save();
       }
 
       bool manualTextureSampling = Config::Get(Config::GFX_HACK_FAST_TEXTURE_SAMPLING);
-      if (ImGui::Checkbox("Fast Texture Sampling", &manualTextureSampling))
+      if (ImGui::Checkbox(GvT("Fast Texture Sampling"), &manualTextureSampling))
       {
         Config::SetBaseOrCurrent(Config::GFX_HACK_FAST_TEXTURE_SAMPLING, manualTextureSampling);
         Config::Save();
@@ -980,27 +981,27 @@ void CreateGraphicsTab(UIState* state)
 
 void CreateAudioTab(UIState* state)
 {
-  if (ImGui::CollapsingHeader("DSP Options"))
+  if (ImGui::CollapsingHeader(GvT("DSP Options")))
   {
     const char* dsp_items[] = {"HLE", "LLE Recompiler", "LLE Interpreter"};
     int dsp_idx =
         Config::Get(Config::MAIN_DSP_HLE) ? 0 : (Config::Get(Config::MAIN_DSP_JIT) ? 1 : 2);
-    if (ImGui::Combo("DSP Emulation Engine", &dsp_idx, dsp_items, IM_ARRAYSIZE(dsp_items)))
+    if (ImGui::Combo(GvT("DSP Emulation Engine"), &dsp_idx, dsp_items, IM_ARRAYSIZE(dsp_items)))
     {
       Config::SetBaseOrCurrent(Config::MAIN_DSP_HLE, dsp_idx == 0);
       Config::SetBaseOrCurrent(Config::MAIN_DSP_JIT, dsp_idx == 1);
       Config::Save();
     }
-    ImGui::TextWrapped("Selects how the Digital Signal Processor (DSP) is emulated. Determines how "
-                       "the audio is processed and what system features are available.");
+    ImGui::TextWrapped(GvT("Selects how the Digital Signal Processor (DSP) is emulated. Determines how "
+                       "the audio is processed and what system features are available."));
   }
 
-  if (ImGui::CollapsingHeader("Volume"))
+  if (ImGui::CollapsingHeader(GvT("Volume")))
   {
     ImGui::Spacing();
     ImGui::PushID("VolumeControl");
     int volume = Config::Get(Config::MAIN_AUDIO_MUTED) ? 0 : Config::Get(Config::MAIN_AUDIO_VOLUME);
-    bool slider_active = ImGui::SliderInt("Volume", &volume, 0, 100);
+    bool slider_active = ImGui::SliderInt(GvT("Volume"), &volume, 0, 100);
     if (slider_active)
     {
       Config::SetBaseOrCurrent(Config::MAIN_AUDIO_MUTED, volume == 0);
@@ -1011,7 +1012,7 @@ void CreateAudioTab(UIState* state)
     ImGui::PopID();
   }
 
-  if (ImGui::CollapsingHeader("Backend Settings"))
+  if (ImGui::CollapsingHeader(GvT("Backend Settings")))
   {
     std::vector<std::string> backends = AudioCommon::GetSoundBackends();
     std::string current_backend = Config::Get(Config::MAIN_AUDIO_BACKEND);
@@ -1026,7 +1027,7 @@ void CreateAudioTab(UIState* state)
     }
 
     if (ImGui::Combo(
-            "Audio Backend", &backend_idx,
+            GvT("Audio Backend"), &backend_idx,
             [](void* data, int idx, const char** out_text) {
               auto* backends = static_cast<std::vector<std::string>*>(data);
               *out_text = backends->at(idx).c_str();
@@ -1054,7 +1055,7 @@ void CreateAudioTab(UIState* state)
       }
 
       if (ImGui::Combo(
-              "Output Device", &device_idx,
+              GvT("Output Device"), &device_idx,
               [](void* data, int idx, const char** out_text) {
                 auto* devices = static_cast<std::vector<std::string>*>(data);
                 *out_text = devices->at(idx).c_str();
@@ -1071,33 +1072,33 @@ void CreateAudioTab(UIState* state)
     if (AudioCommon::SupportsLatencyControl(backends[backend_idx]))
     {
       int latency = Config::Get(Config::MAIN_AUDIO_LATENCY);
-      if (ImGui::SliderInt("Latency", &latency, 0, 200))
+      if (ImGui::SliderInt(GvT("Latency"), &latency, 0, 200))
       {
         Config::SetBaseOrCurrent(Config::MAIN_AUDIO_LATENCY, latency);
         Config::Save();
       }
       ImGui::TextWrapped(
-          "Sets the audio latency in milliseconds. Higher values may reduce audio crackling.");
+          GvT("Sets the audio latency in milliseconds. Higher values may reduce audio crackling."));
     }
   }
 #ifndef WINRT_XBOX  // TODO: Can't figure out how this one works will look into more if it's
                     // requested or is required
-  if (ImGui::CollapsingHeader("Dolby Pro Logic II"))
+  if (ImGui::CollapsingHeader(GvT("Dolby Pro Logic II")))
   {
     bool dpl2 = Config::Get(Config::MAIN_DPL2_DECODER);
-    if (ImGui::Checkbox("Enable Dolby Pro Logic II", &dpl2))
+    if (ImGui::Checkbox(GvT("Enable Dolby Pro Logic II"), &dpl2))
     {
       Config::SetBaseOrCurrent(Config::MAIN_DPL2_DECODER, dpl2);
       Config::Save();
     }
     ImGui::TextWrapped(
-        "Enables Dolby Pro Logic II emulation using 5.1 surround. Certain backends only.");
+        GvT("Enables Dolby Pro Logic II emulation using 5.1 surround. Certain backends only."));
     if (dpl2)
     {
       const char* quality_items[] = {"Lowest (Latency ~10 ms)", "Low (Latency ~20 ms)",
                                      "High (Latency ~40 ms)", "Highest (Latency ~80 ms)"};
       int quality_idx = static_cast<int>(Config::Get(Config::MAIN_DPL2_QUALITY));
-      if (ImGui::Combo("Decoding Quality", &quality_idx, quality_items,
+      if (ImGui::Combo(GvT("Decoding Quality"), &quality_idx, quality_items,
                        IM_ARRAYSIZE(quality_items)))
       {
         Config::SetBaseOrCurrent(Config::MAIN_DPL2_QUALITY,
@@ -1117,9 +1118,9 @@ void CreateGCPort(int index, std::vector<std::string> devices)
     auto controller = Pad::GetConfig()->GetController(index);
     auto default_device = controller->GetDefaultDevice().name;
 
-    ImGui::Text("GameCube Port %d", index + 1);
+    ImGui::Text(GvT("GameCube Port %d"), index + 1);
 
-    if (ImGui::BeginCombo("Device", default_device.c_str()))
+    if (ImGui::BeginCombo(GvT("Device"), default_device.c_str()))
     {
       for (auto device : devices)
       {
@@ -1142,7 +1143,7 @@ void CreateGCPort(int index, std::vector<std::string> devices)
     else if (gc_shown.empty() || gc_shown == "None")
       gc_shown = "Default";
 
-    if (ImGui::BeginCombo("Profile", gc_shown.c_str()))
+    if (ImGui::BeginCombo(GvT("Profile"), gc_shown.c_str()))
     {
       for (auto profile : m_gc_profiles)
       {
@@ -1198,9 +1199,9 @@ void CreateWiiPort(int index, std::vector<std::string> devices)
     auto controller = Wiimote::GetConfig()->GetController(index);
     auto default_device = controller->GetDefaultDevice().name;
 
-    ImGui::Text("Wiimote Port %d", index + 1);
+    ImGui::Text(GvT("Wiimote Port %d"), index + 1);
 
-    if (ImGui::BeginCombo("Device", default_device.c_str()))
+    if (ImGui::BeginCombo(GvT("Device"), default_device.c_str()))
     {
       for (auto device : devices)
       {
@@ -1223,7 +1224,7 @@ void CreateWiiPort(int index, std::vector<std::string> devices)
     else if (wii_shown.empty() || wii_shown == "None" || wii_shown == "Wiimote + Nunchuk")
       wii_shown = "Default";
 
-    if (ImGui::BeginCombo("Profile", wii_shown.c_str()))
+    if (ImGui::BeginCombo(GvT("Profile"), wii_shown.c_str()))
     {
       for (auto profile : m_wiimote_profiles)
       {
@@ -1298,7 +1299,7 @@ void CreateControlsTab(UIState* state)
 
   if (ImGui::BeginTabBar("controlsbar"))
   {
-    if (ImGui::BeginTabItem("GameCube"))
+    if (ImGui::BeginTabItem(GvT("GameCube")))
     {
       if (ImGui::BeginTable("gc_ports_tbl", 2, ImGuiTableFlags_SizingStretchProp))
       {
@@ -1323,7 +1324,7 @@ void CreateControlsTab(UIState* state)
       ImGui::EndTabItem();
     }
 
-    if (ImGui::BeginTabItem("Wii"))
+    if (ImGui::BeginTabItem(GvT("Wii")))
     {
       if (ImGui::BeginTable("wii_ports_tbl", 2, ImGuiTableFlags_SizingStretchProp))
       {
@@ -1348,10 +1349,10 @@ void CreateControlsTab(UIState* state)
       ImGui::EndTabItem();
     }
 
-    if (ImGui::BeginTabItem("Alternate Input Sources"))
+    if (ImGui::BeginTabItem(GvT("Alternate Input Sources")))
     {
       bool dsu_enabled = Config::Get(ciface::DualShockUDPClient::Settings::SERVERS_ENABLED);
-      if (ImGui::Checkbox("Enable DSU", &dsu_enabled))
+      if (ImGui::Checkbox(GvT("Enable DSU"), &dsu_enabled))
       {
         Config::SetBaseOrCurrent(ciface::DualShockUDPClient::Settings::SERVERS_ENABLED,
                                  dsu_enabled);
@@ -1380,17 +1381,17 @@ void CreateControlsTab(UIState* state)
       ImGui::Separator();
       static char dsu_addr[64] = "";
       static int dsu_port = ciface::DualShockUDPClient::DEFAULT_SERVER_PORT;
-      ImGui::Text("Address");
+      ImGui::Text(GvT("Address"));
       ImGui::SameLine();
-      if (ImGui::Button("Edit IP"))
+      if (ImGui::Button(GvT("Edit IP")))
       {
         UWP::ShowKeyboard();
         ImGui::SetKeyboardFocusHere();
       }
       ImGui::SameLine();
       ImGui::InputText("##dsu_addr", dsu_addr, sizeof(dsu_addr));
-      ImGui::InputInt("Port", &dsu_port);
-      if (ImGui::Button("Add Server"))
+      ImGui::InputInt(GvT("Port"), &dsu_port);
+      if (ImGui::Button(GvT("Add Server")))
       {
         auto entry = fmt::format("DS4:{}:{};", dsu_addr, dsu_port);
         Config::SetBaseOrCurrent(ciface::DualShockUDPClient::Settings::SERVERS, servers + entry);
@@ -1398,7 +1399,7 @@ void CreateControlsTab(UIState* state)
         servers = Config::Get(ciface::DualShockUDPClient::Settings::SERVERS);
       }
       ImGui::SameLine();
-      if (ImGui::Button("Remove Selected") && selected_dsu >= 0)
+      if (ImGui::Button(GvT("Remove Selected")) && selected_dsu >= 0)
       {
         std::string rebuilt;
         for (int i = 0; i < (int)entries.size(); ++i)
@@ -1422,7 +1423,7 @@ void CreateControlsTab(UIState* state)
 
 void CreateGameCubeTab(UIState* state)
 {
-  if (ImGui::CollapsingHeader("IPL Settings"))
+  if (ImGui::CollapsingHeader(GvT("IPL Settings")))
   {
     const char* language_items[] = {"English", "German", "French", "Spanish", "Italian", "Dutch"};
     auto lang = Config::Get(Config::MAIN_GC_LANGUAGE);
@@ -1451,17 +1452,17 @@ void CreateGameCubeTab(UIState* state)
     }
 
     bool skip_ipl = Config::Get(Config::MAIN_SKIP_IPL);
-    if (ImGui::Checkbox("Skip Main Menu", &skip_ipl))
+    if (ImGui::Checkbox(GvT("Skip Main Menu"), &skip_ipl))
     {
       Config::SetBaseOrCurrent(Config::MAIN_SKIP_IPL, skip_ipl);
       Config::Save();
     }
     if (!have_menu)
     {
-      ImGui::TextWrapped("No GameCube BIOS found. Put IPL ROMs in User/GC/<region>/IPL.bin to enable IPL functionality.");
+      ImGui::TextWrapped(GvT("No GameCube BIOS found. Put IPL ROMs in User/GC/<region>/IPL.bin to enable IPL functionality."));
     }
   }
-  if (ImGui::CollapsingHeader("Load GameCube Main Menu"))
+  if (ImGui::CollapsingHeader(GvT("Load GameCube Main Menu")))
   {
     auto has_ipl = [](DiscIO::Region region) {
       std::string region_dir;
@@ -1487,17 +1488,17 @@ void CreateGameCubeTab(UIState* state)
     };
 
 
-    if (ImGui::Button("NTSC-J (JAP)"))
+    if (ImGui::Button(GvT("NTSC-J (JAP)")))
     {
       if (has_ipl(DiscIO::Region::NTSC_J))
         BootGameCubeIPL(DiscIO::Region::NTSC_J);
     }
-    if (ImGui::Button("NTSC-U (USA)"))
+    if (ImGui::Button(GvT("NTSC-U (USA)")))
     {
       if (has_ipl(DiscIO::Region::NTSC_U))
         BootGameCubeIPL(DiscIO::Region::NTSC_U);
     }
-    if (ImGui::Button("PAL (EUR)"))
+    if (ImGui::Button(GvT("PAL (EUR)")))
     {
       if (has_ipl(DiscIO::Region::PAL))
         BootGameCubeIPL(DiscIO::Region::PAL);
@@ -1534,31 +1535,31 @@ void CreateWiiTab(UIState* state)
     state->pending_boot_params =
         std::make_unique<BootParameters>(BootParameters::NANDTitle{Titles::SYSTEM_MENU});
   }
-  ImGui::TextWrapped("Boots the Wii System Menu from the NAND.");
+  ImGui::TextWrapped(GvT("Boots the Wii System Menu from the NAND."));
 
   bool pal60 = Config::Get(Config::SYSCONF_PAL60);
-  if (ImGui::Checkbox("Enable PAL60", &pal60))
+  if (ImGui::Checkbox(GvT("Enable PAL60"), &pal60))
   {
     Config::SetBaseOrCurrent(Config::SYSCONF_PAL60, pal60);
     Config::Save();
   }
-  ImGui::TextWrapped("Enables PAL60 mode (480p) instead of standard PAL (576i) for PAL games.");
+  ImGui::TextWrapped(GvT("Enables PAL60 mode (480p) instead of standard PAL (576i) for PAL games."));
 
   bool wiiScreensaver = Config::Get(Config::SYSCONF_SCREENSAVER);
-  if (ImGui::Checkbox("Enable Wii Screensaver", &wiiScreensaver))
+  if (ImGui::Checkbox(GvT("Enable Wii Screensaver"), &wiiScreensaver))
   {
     Config::SetBaseOrCurrent(Config::SYSCONF_SCREENSAVER, wiiScreensaver);
     Config::Save();
   }
-  ImGui::TextWrapped("Enables the Wii system screensaver after a period of inactivity.");
+  ImGui::TextWrapped(GvT("Enables the Wii system screensaver after a period of inactivity."));
 
   bool enable_wiilink = Config::Get(Config::MAIN_WII_WIILINK_ENABLE);
-  if (ImGui::Checkbox("Enable WiiConnect24 via WiiLink", &enable_wiilink))
+  if (ImGui::Checkbox(GvT("Enable WiiConnect24 via WiiLink"), &enable_wiilink))
   {
     Config::SetBaseOrCurrent(Config::MAIN_WII_WIILINK_ENABLE, enable_wiilink);
     Config::Save();
   }
-  ImGui::TextWrapped("Enables WiiConnect24 features via WiiLink, such as the Wii Mail service.");
+  ImGui::TextWrapped(GvT("Enables WiiConnect24 features via WiiLink, such as the Wii Mail service."));
 
   const char* language_items[] = {"Japanese",
                                   "English",
@@ -1572,7 +1573,7 @@ void CreateWiiTab(UIState* state)
                                   "Korean"};
   auto lang = Config::Get(Config::SYSCONF_LANGUAGE);
 
-  if (ImGui::CollapsingHeader("System Language"))
+  if (ImGui::CollapsingHeader(GvT("System Language")))
   {
     for (u32 i = 0; i < 10; i++)
     {
@@ -1588,7 +1589,7 @@ void CreateWiiTab(UIState* state)
   const char* sound_items[] = {"Mono", "Stereo", "Surround"};
   auto sound = Config::Get(Config::SYSCONF_SOUND_MODE);
 
-  if (ImGui::CollapsingHeader("Sound"))
+  if (ImGui::CollapsingHeader(GvT("Sound")))
   {
     for (u32 i = 0; i < 3; i++)
     {
@@ -1602,22 +1603,22 @@ void CreateWiiTab(UIState* state)
     }
   }
 
-  if (ImGui::CollapsingHeader("SD Card Settings"))
+  if (ImGui::CollapsingHeader(GvT("SD Card Settings")))
   {
     bool insert_sd_card = Config::Get(Config::MAIN_WII_SD_CARD);
-    if (ImGui::Checkbox("Insert SD Card", &insert_sd_card))
+    if (ImGui::Checkbox(GvT("Insert SD Card"), &insert_sd_card))
     {
       Config::SetBaseOrCurrent(Config::MAIN_WII_SD_CARD, insert_sd_card);
       Config::Save();
     }
     if (ImGui::IsItemHovered())
     {
-      ImGui::SetTooltip("Inserts a virtual SD card into the emulated Wii.\n"
-                       "If unsure, leave this checked.");
+      ImGui::SetTooltip(GvT("Inserts a virtual SD card into the emulated Wii.\n"
+                       "If unsure, leave this checked."));
     }
 
     bool allow_sd_writes = Config::Get(Config::MAIN_ALLOW_SD_WRITES);
-    if (ImGui::Checkbox("Allow Writes to SD Card", &allow_sd_writes))
+    if (ImGui::Checkbox(GvT("Allow Writes to SD Card"), &allow_sd_writes))
     {
       Config::SetBaseOrCurrent(Config::MAIN_ALLOW_SD_WRITES, allow_sd_writes);
       Config::Save();
@@ -1626,10 +1627,10 @@ void CreateWiiTab(UIState* state)
     std::string sd_card_path = Config::Get(Config::MAIN_WII_SD_CARD_IMAGE_PATH);
     char sd_card_path_buf[256];
     strncpy(sd_card_path_buf, sd_card_path.c_str(), sizeof(sd_card_path_buf));
-    ImGui::InputText("SD Card Path", sd_card_path_buf, sizeof(sd_card_path_buf),
+    ImGui::InputText(GvT("SD Card Path"), sd_card_path_buf, sizeof(sd_card_path_buf),
                      ImGuiInputTextFlags_ReadOnly);
     ImGui::SameLine();
-    if (ImGui::Button("Browse##SDCard"))
+    if (ImGui::Button(GvT("Browse##SDCard")))
     {
       state->controlsDisabled = true;
       UWP::OpenDiscPicker();
@@ -1637,21 +1638,21 @@ void CreateWiiTab(UIState* state)
     }
 
     bool sync_sd_folder = Config::Get(Config::MAIN_WII_SD_CARD_ENABLE_FOLDER_SYNC);
-    if (ImGui::Checkbox("Automatically Sync with Folder", &sync_sd_folder))
+    if (ImGui::Checkbox(GvT("Automatically Sync with Folder"), &sync_sd_folder))
     {
       Config::SetBaseOrCurrent(Config::MAIN_WII_SD_CARD_ENABLE_FOLDER_SYNC, sync_sd_folder);
       Config::Save();
     }
     ImGui::TextWrapped(
-        "Synchronizes the SD Card with the SD Sync Folder when starting and ending emulation.");
+        GvT("Synchronizes the SD Card with the SD Sync Folder when starting and ending emulation."));
 
     std::string sd_sync_folder = Config::Get(Config::MAIN_WII_SD_CARD_SYNC_FOLDER_PATH);
     char sd_sync_folder_buf[256];
     strncpy(sd_sync_folder_buf, sd_sync_folder.c_str(), sizeof(sd_sync_folder_buf));
-    ImGui::InputText("SD Sync Folder", sd_sync_folder_buf, sizeof(sd_sync_folder_buf),
+    ImGui::InputText(GvT("SD Sync Folder"), sd_sync_folder_buf, sizeof(sd_sync_folder_buf),
                      ImGuiInputTextFlags_ReadOnly);
     ImGui::SameLine();
-    if (ImGui::Button("Browse##SDSync"))
+    if (ImGui::Button(GvT("Browse##SDSync")))
     {
       state->controlsDisabled = true;
       UWP::OpenGameFolderPicker([state](std::string path) {
@@ -1676,7 +1677,7 @@ void CreateWiiTab(UIState* state)
         break;
       }
     }
-    if (ImGui::Combo("SD Card File Size", &sd_size_index, sd_size_items,
+    if (ImGui::Combo(GvT("SD Card File Size"), &sd_size_index, sd_size_items,
                      IM_ARRAYSIZE(sd_size_items)))
     {
       Config::SetBaseOrCurrent(Config::MAIN_WII_SD_CARD_FILESIZE,
@@ -1685,10 +1686,10 @@ void CreateWiiTab(UIState* state)
     }
   }
 
-  if (ImGui::CollapsingHeader("Wii Remote Settings"))
+  if (ImGui::CollapsingHeader(GvT("Wii Remote Settings")))
   {
     bool wiimote_motor = Config::Get(Config::SYSCONF_WIIMOTE_MOTOR);
-    if (ImGui::Checkbox("Enable Rumble", &wiimote_motor))
+    if (ImGui::Checkbox(GvT("Enable Rumble"), &wiimote_motor))
     {
       Config::SetBaseOrCurrent(Config::SYSCONF_WIIMOTE_MOTOR, wiimote_motor);
       Config::Save();
@@ -1696,7 +1697,7 @@ void CreateWiiTab(UIState* state)
 
     const char* sensor_position_items[] = {"Top", "Bottom"};
     int sensor_position = Config::Get(Config::SYSCONF_SENSOR_BAR_POSITION);
-    if (ImGui::Combo("Sensor Bar Position", &sensor_position, sensor_position_items,
+    if (ImGui::Combo(GvT("Sensor Bar Position"), &sensor_position, sensor_position_items,
                      IM_ARRAYSIZE(sensor_position_items)))
     {
       Config::SetBaseOrCurrent(Config::SYSCONF_SENSOR_BAR_POSITION, sensor_position);
@@ -1704,25 +1705,25 @@ void CreateWiiTab(UIState* state)
     }
     if (ImGui::IsItemHovered())
     {
-      ImGui::SetTooltip("Sets the position of the sensor bar relative to the screen.\n"
-                       "If unsure, select Top.");
+      ImGui::SetTooltip(GvT("Sets the position of the sensor bar relative to the screen.\n"
+                       "If unsure, select Top."));
     }
 
     int ir_sensitivity = Config::Get(Config::SYSCONF_SENSOR_BAR_SENSITIVITY);
-    if (ImGui::SliderInt("IR Sensitivity", &ir_sensitivity, 1, 5))
+    if (ImGui::SliderInt(GvT("IR Sensitivity"), &ir_sensitivity, 1, 5))
     {
       Config::SetBaseOrCurrent(Config::SYSCONF_SENSOR_BAR_SENSITIVITY, ir_sensitivity);
       Config::Save();
     }
     if (ImGui::IsItemHovered())
     {
-      ImGui::SetTooltip("Adjusts the sensitivity of the Wii Remote's IR sensor.\n"
+      ImGui::SetTooltip(GvT("Adjusts the sensitivity of the Wii Remote's IR sensor.\n"
                        "Higher values increase sensitivity.\n"
-                       "If unsure, leave this at 3.");
+                       "If unsure, leave this at 3."));
     }
 
     int speaker_volume = Config::Get(Config::SYSCONF_SPEAKER_VOLUME);
-    if (ImGui::SliderInt("Speaker Volume", &speaker_volume, 0, 127))
+    if (ImGui::SliderInt(GvT("Speaker Volume"), &speaker_volume, 0, 127))
     {
       Config::SetBaseOrCurrent(Config::SYSCONF_SPEAKER_VOLUME, speaker_volume);
       Config::Save();
@@ -1730,9 +1731,9 @@ void CreateWiiTab(UIState* state)
   }
 
   ImGui::Separator();
-  if (ImGui::CollapsingHeader("Manage NAND"))
+  if (ImGui::CollapsingHeader(GvT("Manage NAND")))
   {
-    if (ImGui::Button("Import BootMii NAND Backup...") && !state->controlsDisabled &&
+    if (ImGui::Button(GvT("Import BootMii NAND Backup...")) && !state->controlsDisabled &&
         !import_in_progress.load())
     {
       state->controlsDisabled = true;
@@ -1776,7 +1777,7 @@ void CreateWiiTab(UIState* state)
       });
     }
 
-    if (ImGui::Button("Check NAND...") && !state->controlsDisabled && !check_in_progress.load())
+    if (ImGui::Button(GvT("Check NAND...")) && !state->controlsDisabled && !check_in_progress.load())
     {
       check_in_progress.store(true);
       std::thread([] {
@@ -1787,7 +1788,7 @@ void CreateWiiTab(UIState* state)
       show_check_result_modal = true;
     }
 
-    if (ImGui::Button("Extract Certificates from NAND") && !state->controlsDisabled)
+    if (ImGui::Button(GvT("Extract Certificates from NAND")) && !state->controlsDisabled)
     {
       const bool ok = DiscIO::NANDImporter().ExtractCertificates();
       ImGui::OpenPopup(ok ? "Certificates Extracted" : "Extraction Failed");
@@ -1796,16 +1797,16 @@ void CreateWiiTab(UIState* state)
     ImGui::SetNextWindowSizeConstraints(ImVec2(520.0f, 0.0f), ImVec2(FLT_MAX, FLT_MAX));
     if (ImGui::BeginPopupModal("Certificates Extracted", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
     {
-      ImGui::TextWrapped("Successfully extracted certificates from NAND.");
-      if (ImGui::Button("OK"))
+      ImGui::TextWrapped(GvT("Successfully extracted certificates from NAND."));
+      if (ImGui::Button(GvT("OK")))
         ImGui::CloseCurrentPopup();
       ImGui::EndPopup();
     }
     ImGui::SetNextWindowSizeConstraints(ImVec2(520.0f, 0.0f), ImVec2(FLT_MAX, FLT_MAX));
     if (ImGui::BeginPopupModal("Extraction Failed", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
     {
-      ImGui::TextWrapped("Failed to extract certificates from NAND.");
-      if (ImGui::Button("OK"))
+      ImGui::TextWrapped(GvT("Failed to extract certificates from NAND."));
+      if (ImGui::Button(GvT("OK")))
         ImGui::CloseCurrentPopup();
       ImGui::EndPopup();
     }
@@ -1827,7 +1828,7 @@ void CreateWiiTab(UIState* state)
       auto secs = std::chrono::duration_cast<std::chrono::seconds>(
           std::chrono::steady_clock::now() - import_begin_tp)
                       .count();
-      ImGui::Text("Elapsed: %llds", static_cast<long long>(secs));
+      ImGui::Text(GvT("Elapsed: %llds"), static_cast<long long>(secs));
     }
     if (import_canceled.load())
     {
@@ -1851,8 +1852,8 @@ void CreateWiiTab(UIState* state)
   ImGui::SetNextWindowSizeConstraints(ImVec2(520.0f, 0.0f), ImVec2(FLT_MAX, FLT_MAX));
   if (ImGui::BeginPopupModal("Import Cancelled", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
   {
-    ImGui::TextWrapped("NAND import was cancelled.");
-    if (ImGui::Button("OK"))
+    ImGui::TextWrapped(GvT("NAND import was cancelled."));
+    if (ImGui::Button(GvT("OK")))
       ImGui::CloseCurrentPopup();
     ImGui::EndPopup();
   }
@@ -1864,16 +1865,16 @@ void CreateWiiTab(UIState* state)
   ImGui::SetNextWindowSizeConstraints(ImVec2(520.0f, 0.0f), ImVec2(FLT_MAX, FLT_MAX));
   if (ImGui::BeginPopupModal("Import Complete", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
   {
-    ImGui::TextWrapped("Successfully imported NAND backup.");
-    if (ImGui::Button("OK"))
+    ImGui::TextWrapped(GvT("Successfully imported NAND backup."));
+    if (ImGui::Button(GvT("OK")))
       ImGui::CloseCurrentPopup();
     ImGui::EndPopup();
   }
   ImGui::SetNextWindowSizeConstraints(ImVec2(520.0f, 0.0f), ImVec2(FLT_MAX, FLT_MAX));
   if (ImGui::BeginPopupModal("Import Failed", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
   {
-    ImGui::TextWrapped("Failed to import NAND backup.");
-    if (ImGui::Button("OK"))
+    ImGui::TextWrapped(GvT("Failed to import NAND backup."));
+    if (ImGui::Button(GvT("OK")))
       ImGui::CloseCurrentPopup();
     ImGui::EndPopup();
   }
@@ -1891,45 +1892,45 @@ void CreateWiiTab(UIState* state)
       const bool overfull = last_check_result.used_clusters_user > IOS::HLE::FS::USER_CLUSTERS ||
                             last_check_result.used_clusters_system > IOS::HLE::FS::SYSTEM_CLUSTERS;
       if (overfull)
-        ImGui::TextWrapped("Your NAND contains more data than allowed. Wii software may behave incorrectly or not allow saving.");
+        ImGui::TextWrapped(GvT("Your NAND contains more data than allowed. Wii software may behave incorrectly or not allow saving."));
       else
-        ImGui::TextWrapped("No issues have been detected.");
+        ImGui::TextWrapped(GvT("No issues have been detected."));
     }
     else
     {
-      ImGui::TextWrapped("The emulated NAND is damaged. Attempt repair?");
-      if (ImGui::Button("Repair"))
+      ImGui::TextWrapped(GvT("The emulated NAND is damaged. Attempt repair?"));
+      if (ImGui::Button(GvT("Repair")))
       {
         IOS::HLE::Kernel ios;
         const bool ok = WiiUtils::RepairNAND(ios);
         ImGui::OpenPopup(ok ? "NAND Repaired" : "Repair Failed");
       }
       ImGui::SameLine();
-      if (ImGui::Button("Cancel"))
+      if (ImGui::Button(GvT("Cancel")))
         ImGui::CloseCurrentPopup();
     }
     ImGui::SetNextWindowSizeConstraints(ImVec2(520.0f, 0.0f), ImVec2(FLT_MAX, FLT_MAX));
     if (ImGui::BeginPopupModal("NAND Repaired", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
     {
-      ImGui::TextWrapped("The NAND has been repaired.");
-      if (ImGui::Button("OK"))
+      ImGui::TextWrapped(GvT("The NAND has been repaired."));
+      if (ImGui::Button(GvT("OK")))
         ImGui::CloseCurrentPopup();
       ImGui::EndPopup();
     }
     ImGui::SetNextWindowSizeConstraints(ImVec2(520.0f, 0.0f), ImVec2(FLT_MAX, FLT_MAX));
     if (ImGui::BeginPopupModal("Repair Failed", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
     {
-      ImGui::TextWrapped("The NAND could not be repaired. It is recommended to back up your current data and start over with a fresh NAND.");
-      if (ImGui::Button("OK"))
+      ImGui::TextWrapped(GvT("The NAND could not be repaired. It is recommended to back up your current data and start over with a fresh NAND."));
+      if (ImGui::Button(GvT("OK")))
         ImGui::CloseCurrentPopup();
       ImGui::EndPopup();
     }
-    if (ImGui::Button("OK"))
+    if (ImGui::Button(GvT("OK")))
       ImGui::CloseCurrentPopup();
     ImGui::EndPopup();
   }
   static bool show_online_update_modal = false;
-  if (ImGui::Button("Online System Update"))
+  if (ImGui::Button(GvT("Online System Update")))
     show_online_update_modal = true;
   if (show_online_update_modal)
   {
@@ -1938,11 +1939,11 @@ void CreateWiiTab(UIState* state)
   }
   if (ImGui::BeginPopupModal("Online System Update", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
   {
-    ImGui::Text("Select Region:");
+    ImGui::Text(GvT("Select Region:"));
     static int region_idx = 0;
     const char* region_items[] = {"JPN", "USA", "EUR", "KOR"};
-    ImGui::Combo("Region", &region_idx, region_items, IM_ARRAYSIZE(region_items));
-    if (ImGui::Button("OK"))
+    ImGui::Combo(GvT("Region"), &region_idx, region_items, IM_ARRAYSIZE(region_items));
+    if (ImGui::Button(GvT("OK")))
     {
       show_update_progress_modal = true;
       update_complete = false;
@@ -1960,7 +1961,7 @@ void CreateWiiTab(UIState* state)
       ImGui::CloseCurrentPopup();
     }
     ImGui::SameLine();
-    if (ImGui::Button("Cancel"))
+    if (ImGui::Button(GvT("Cancel")))
       ImGui::CloseCurrentPopup();
     ImGui::EndPopup();
   }
@@ -2008,13 +2009,13 @@ void CreateWiiTab(UIState* state)
       break;
     }
     ImGui::TextWrapped("%s", msg);
-    if (ImGui::Button("OK"))
+    if (ImGui::Button(GvT("OK")))
       ImGui::CloseCurrentPopup();
     ImGui::EndPopup();
   }
 
   ImGui::Separator();
-  if (ImGui::Button("Install WAD"))
+  if (ImGui::Button(GvT("Install WAD")))
   {
     state->controlsDisabled = true;
     UWP::OpenWADPicker();
@@ -2026,7 +2027,7 @@ void CreateAdvancedTab(UIState* state)
 {
   const Core::CPUThreadGuard guard(Core::System::GetInstance());
 
-  if (ImGui::CollapsingHeader("CPU Options"))
+  if (ImGui::CollapsingHeader(GvT("CPU Options")))
   {
 #ifdef WINRT_XBOX
     const char* cpu_cores[] = {"Interpreter", "JIT64", "Cached Interpreter"};
@@ -2051,126 +2052,126 @@ void CreateAdvancedTab(UIState* state)
         break;
       }
     }
-    if (ImGui::Combo("CPU Emulation Engine", &combo_index, cpu_cores, cpu_cores_count))
+    if (ImGui::Combo(GvT("CPU Emulation Engine"), &combo_index, cpu_cores, cpu_cores_count))
     {
       Config::SetBaseOrCurrent(Config::MAIN_CPU_CORE, cpu_core_values[combo_index]);
       Config::Save();
     }
 
     bool mmuEnable = Config::Get(Config::MAIN_MMU);
-    if (ImGui::Checkbox("Enable MMU", &mmuEnable))
+    if (ImGui::Checkbox(GvT("Enable MMU"), &mmuEnable))
     {
       Config::SetBaseOrCurrent(Config::MAIN_MMU, mmuEnable);
       Config::Save();
     }
-    ImGui::TextWrapped("Enables the Memory Management Unit, needed for some games. (ON = Compatible, "
-                       "OFF = Fast)\n\nIf unsure, leave this unchecked.");
+    ImGui::TextWrapped(GvT("Enables the Memory Management Unit, needed for some games. (ON = Compatible, "
+                       "OFF = Fast)\n\nIf unsure, leave this unchecked."));
 
     bool pauseOnPanic = Config::Get(Config::MAIN_PAUSE_ON_PANIC);
-    if (ImGui::Checkbox("Pause on Panic", &pauseOnPanic))
+    if (ImGui::Checkbox(GvT("Pause on Panic"), &pauseOnPanic))
     {
       Config::SetBaseOrCurrent(Config::MAIN_PAUSE_ON_PANIC, pauseOnPanic);
       Config::Save();
     }
-    ImGui::TextWrapped("Pauses the emulation if a Read/Write or Unknown Instruction panic "
+    ImGui::TextWrapped(GvT("Pauses the emulation if a Read/Write or Unknown Instruction panic "
                        "occurs.\nEnabling will affect performance.\nThe performance impact is the "
-                       "same as having Enable MMU on.\n\nIf unsure, leave this unchecked.");
+                       "same as having Enable MMU on.\n\nIf unsure, leave this unchecked."));
 
     bool accurateCPUCache = Config::Get(Config::MAIN_ACCURATE_CPU_CACHE);
-    if (ImGui::Checkbox("Enable Write-Back Cache (slow)", &accurateCPUCache))
+    if (ImGui::Checkbox(GvT("Enable Write-Back Cache (slow)"), &accurateCPUCache))
     {
       Config::SetBaseOrCurrent(Config::MAIN_ACCURATE_CPU_CACHE, accurateCPUCache);
       Config::Save();
     }
-    ImGui::TextWrapped("Enables emulation of the CPU write-back cache.\nEnabling will have a "
+    ImGui::TextWrapped(GvT("Enables emulation of the CPU write-back cache.\nEnabling will have a "
                        "significant impact on performance.\nThis should be left disabled unless "
-                       "absolutely needed.\n\nIf unsure, leave this unchecked.");
+                       "absolutely needed.\n\nIf unsure, leave this unchecked."));
 
-    if (ImGui::CollapsingHeader("Advanced CPU Options"))
+    if (ImGui::CollapsingHeader(GvT("Advanced CPU Options")))
     {
       bool jitFollowBranch = Config::Get(Config::MAIN_JIT_FOLLOW_BRANCH);
-      if (ImGui::Checkbox("JIT Follow Branch", &jitFollowBranch))
+      if (ImGui::Checkbox(GvT("JIT Follow Branch"), &jitFollowBranch))
       {
         Config::SetBaseOrCurrent(Config::MAIN_JIT_FOLLOW_BRANCH, jitFollowBranch);
         Config::Save();
       }
-      ImGui::TextWrapped("Enables JIT to follow branches for optimization. Can improve performance "
-                         "in some cases.\n\nIf unsure, leave this unchecked.");
+      ImGui::TextWrapped(GvT("Enables JIT to follow branches for optimization. Can improve performance "
+                         "in some cases.\n\nIf unsure, leave this unchecked."));
 
       bool fastmem = Config::Get(Config::MAIN_FASTMEM);
-      if (ImGui::Checkbox("Enable Fastmem", &fastmem))
+      if (ImGui::Checkbox(GvT("Enable Fastmem"), &fastmem))
       {
         Config::SetBaseOrCurrent(Config::MAIN_FASTMEM, fastmem);
         Config::Save();
       }
-      ImGui::TextWrapped("Enables faster memory access by using virtual memory mapping. Can improve "
-                         "performance significantly.\n\nIf unsure, leave this checked.");
+      ImGui::TextWrapped(GvT("Enables faster memory access by using virtual memory mapping. Can improve "
+                         "performance significantly.\n\nIf unsure, leave this checked."));
 
       bool largeEntryPoints = Config::Get(Config::MAIN_LARGE_ENTRY_POINTS_MAP);
-      if (ImGui::Checkbox("Large Entry Points Map", &largeEntryPoints))
+      if (ImGui::Checkbox(GvT("Large Entry Points Map"), &largeEntryPoints))
       {
         Config::SetBaseOrCurrent(Config::MAIN_LARGE_ENTRY_POINTS_MAP, largeEntryPoints);
         Config::Save();
       }
-      ImGui::TextWrapped("Uses a larger map for JIT entry points. Can improve performance for games "
-                         "with many functions.\n\nIf unsure, leave this unchecked.");
+      ImGui::TextWrapped(GvT("Uses a larger map for JIT entry points. Can improve performance for games "
+                         "with many functions.\n\nIf unsure, leave this unchecked."));
     }
   }
 
-  if (ImGui::CollapsingHeader("Timing"))
+  if (ImGui::CollapsingHeader(GvT("Timing")))
   {
     bool syncOnSkipIdle = Config::Get(Config::MAIN_SYNC_ON_SKIP_IDLE);
-    if (ImGui::Checkbox("Sync on Skip Idle", &syncOnSkipIdle))
+    if (ImGui::Checkbox(GvT("Sync on Skip Idle"), &syncOnSkipIdle))
     {
       Config::SetBaseOrCurrent(Config::MAIN_SYNC_ON_SKIP_IDLE, syncOnSkipIdle);
       Config::Save();
     }
-    ImGui::TextWrapped("Synchronizes the GPU thread with the CPU thread when the CPU is idle.\nThis "
+    ImGui::TextWrapped(GvT("Synchronizes the GPU thread with the CPU thread when the CPU is idle.\nThis "
                        "helps prevent desynchronization between the CPU and GPU, which can cause "
-                       "visual glitches or crashes.\n\nIf unsure, leave this checked.");
+                       "visual glitches or crashes.\n\nIf unsure, leave this checked."));
 
     bool emulateDiscSpeed = !Config::Get(Config::MAIN_FAST_DISC_SPEED);
-    if (ImGui::Checkbox("Emulate Disc Speed", &emulateDiscSpeed))
+    if (ImGui::Checkbox(GvT("Emulate Disc Speed"), &emulateDiscSpeed))
     {
       Config::SetBaseOrCurrent(Config::MAIN_FAST_DISC_SPEED, !emulateDiscSpeed);
       Config::Save();
     }
     ImGui::TextWrapped(
-        "When checked, the emulator uses normal disc speed (ON = Stock, OFF = Fast).\nDisabling "
+        GvT("When checked, the emulator uses normal disc speed (ON = Stock, OFF = Fast).\nDisabling "
         "emulation accelerates the disc transfer rate, removing loading times but may cause issues "
-        "with games that rely on precise timing.\n\nIf unsure, leave this checked.");
+        "with games that rely on precise timing.\n\nIf unsure, leave this checked."));
 
     bool correctTimeDrift = Config::Get(Config::MAIN_CORRECT_TIME_DRIFT);
-    if (ImGui::Checkbox("Correct Time Drift", &correctTimeDrift))
+    if (ImGui::Checkbox(GvT("Correct Time Drift"), &correctTimeDrift))
     {
       Config::SetBaseOrCurrent(Config::MAIN_CORRECT_TIME_DRIFT, correctTimeDrift);
       Config::Save();
     }
-    ImGui::TextWrapped("Allow the emulated console to run fast after stutters, pursuing accurate "
+    ImGui::TextWrapped(GvT("Allow the emulated console to run fast after stutters, pursuing accurate "
                        "overall elapsed time unless paused or speed-adjusted.\n\nThis may be useful "
-                       "for internet play.\n\nIf unsure, leave this unchecked.");
+                       "for internet play.\n\nIf unsure, leave this unchecked."));
 
-    if (ImGui::CollapsingHeader("Advanced Timing Options"))
+    if (ImGui::CollapsingHeader(GvT("Advanced Timing Options")))
     {
       int timingVariance = Config::Get(Config::MAIN_TIMING_VARIANCE);
-      if (ImGui::SliderInt("Timing Variance (ms)", &timingVariance, 0, 100))
+      if (ImGui::SliderInt(GvT("Timing Variance (ms)"), &timingVariance, 0, 100))
       {
         Config::SetBaseOrCurrent(Config::MAIN_TIMING_VARIANCE, timingVariance);
         Config::Save();
       }
-      ImGui::TextWrapped("Simulates timing variance in the emulated system. Higher values add more "
-                         "randomness to timing.\n\nIf unsure, leave this at 0.");
+      ImGui::TextWrapped(GvT("Simulates timing variance in the emulated system. Higher values add more "
+                         "randomness to timing.\n\nIf unsure, leave this at 0."));
     }
   }
 
-  if (ImGui::CollapsingHeader("Clock Override"))
+  if (ImGui::CollapsingHeader(GvT("Clock Override")))
   {
-    ImGui::Text("WARNING: Changing this from the default (1.0 = 100%) can and will break\ngames "
+    ImGui::Text(GvT("WARNING: Changing this from the default (1.0 = 100%) can and will break\ngames "
                 "and cause glitches. Do so at your own risk. \nPlease do not report bugs that "
-                "occur with a non-default clock. \nThis is not a magical performance slider!");
+                "occur with a non-default clock. \nThis is not a magical performance slider!"));
 
     bool overclockEnable = Config::Get(Config::MAIN_OVERCLOCK_ENABLE);
-    if (ImGui::Checkbox("Enable Emulated CPU Clock Override", &overclockEnable))
+    if (ImGui::Checkbox(GvT("Enable Emulated CPU Clock Override"), &overclockEnable))
     {
       Config::SetBaseOrCurrent(Config::MAIN_OVERCLOCK_ENABLE, overclockEnable);
       Config::Save();
@@ -2179,7 +2180,7 @@ void CreateAdvancedTab(UIState* state)
     if (overclockEnable)
     {
       float clockOverride = Config::Get(Config::MAIN_OVERCLOCK);
-      if (ImGui::SliderFloat("Emulated CPU Clock Speed Override", &clockOverride, 0.01f, 4.0f))
+      if (ImGui::SliderFloat(GvT("Emulated CPU Clock Speed Override"), &clockOverride, 0.01f, 4.0f))
       {
         Config::SetBaseOrCurrent(Config::MAIN_OVERCLOCK, clockOverride);
         Config::Save();
@@ -2187,26 +2188,26 @@ void CreateAdvancedTab(UIState* state)
 
       int percent = static_cast<int>(std::round(clockOverride * 100.0f));
       int clock = static_cast<int>(std::round(clockOverride * 486.0f));
-      ImGui::Text("%d%% (%d MHz)", percent, clock);
+      ImGui::Text(GvT("%d%% (%d MHz)"), percent, clock);
     }
 
     ImGui::TextWrapped(
-        "Adjusts the emulated CPU's clock rate.\n\nOn games that have an unstable frame rate "
+        GvT("Adjusts the emulated CPU's clock rate.\n\nOn games that have an unstable frame rate "
         "despite full emulation speed, higher values can improve their performance, requiring a "
         "powerful device. Lower values reduce the emulated console's performance, but improve the "
         "emulation speed.\n\nWARNING: Changing this from the default (100%) can and will break "
         "games and cause glitches. Do so at your own risk. Please do not report bugs that occur "
-        "with a non-default clock.\n\nIf unsure, leave this unchecked.");
+        "with a non-default clock.\n\nIf unsure, leave this unchecked."));
   }
 
-  if (ImGui::CollapsingHeader("VBI Frequency Override"))
+  if (ImGui::CollapsingHeader(GvT("VBI Frequency Override")))
   {
-    ImGui::Text("WARNING: Changing this from the default (1.0 = 100%) can and will break\ngames "
+    ImGui::Text(GvT("WARNING: Changing this from the default (1.0 = 100%) can and will break\ngames "
                 "and cause glitches. Do so at your own risk. \nPlease do not report bugs that "
-                "occur with a non-default frequency.");
+                "occur with a non-default frequency."));
 
     bool vbiOverclockEnable = Config::Get(Config::MAIN_VI_OVERCLOCK_ENABLE);
-    if (ImGui::Checkbox("Enable VBI Frequency Override", &vbiOverclockEnable))
+    if (ImGui::Checkbox(GvT("Enable VBI Frequency Override"), &vbiOverclockEnable))
     {
       Config::SetBaseOrCurrent(Config::MAIN_VI_OVERCLOCK_ENABLE, vbiOverclockEnable);
       Config::Save();
@@ -2215,7 +2216,7 @@ void CreateAdvancedTab(UIState* state)
     if (vbiOverclockEnable)
     {
       float vbiOverclock = Config::Get(Config::MAIN_VI_OVERCLOCK);
-      if (ImGui::SliderFloat("VBI Frequency Override", &vbiOverclock, 0.01f, 5.0f))
+      if (ImGui::SliderFloat(GvT("VBI Frequency Override"), &vbiOverclock, 0.01f, 5.0f))
       {
         Config::SetBaseOrCurrent(Config::MAIN_VI_OVERCLOCK, vbiOverclock);
         Config::Save();
@@ -2223,23 +2224,23 @@ void CreateAdvancedTab(UIState* state)
 
       int percent = static_cast<int>(std::round(vbiOverclock * 100.0f));
       float vps = 59.94f * vbiOverclock;
-      ImGui::Text("%d%% (%.2f VPS)", percent, vps);
+      ImGui::Text(GvT("%d%% (%.2f VPS)"), percent, vps);
     }
 
     ImGui::TextWrapped(
-        "Adjusts the VBI frequency. Also adjusts the emulated CPU's clock rate, to keep it "
+        GvT("Adjusts the VBI frequency. Also adjusts the emulated CPU's clock rate, to keep it "
         "relatively the same.\n\nMakes games run at a different frame rate, making the "
         "emulation less demanding when lowered, or improving smoothness when increased. This "
         "may affect gameplay speed, as it is often tied to the frame rate.\n\nWARNING: "
         "Changing this from the default (100%) can and will break games and cause glitches. "
         "Do so at your own risk. Please do not report bugs that occur with a non-default "
-        "frequency.\n\nIf unsure, leave this unchecked.");
+        "frequency.\n\nIf unsure, leave this unchecked."));
   }
 
-  if (ImGui::CollapsingHeader("Memory Override"))
+  if (ImGui::CollapsingHeader(GvT("Memory Override")))
   {
     bool ramOverrideEnable = Config::Get(Config::MAIN_RAM_OVERRIDE_ENABLE);
-    if (ImGui::Checkbox("Enable Emulated Memory Size Override", &ramOverrideEnable))
+    if (ImGui::Checkbox(GvT("Enable Emulated Memory Size Override"), &ramOverrideEnable))
     {
       Config::SetBaseOrCurrent(Config::MAIN_RAM_OVERRIDE_ENABLE, ramOverrideEnable);
       Config::Save();
@@ -2248,14 +2249,14 @@ void CreateAdvancedTab(UIState* state)
     if (ramOverrideEnable)
     {
       u32 mem1Size = Config::Get(Config::MAIN_MEM1_SIZE) / 0x100000;
-      if (ImGui::SliderInt("MEM1 Size (MB)", (int*)&mem1Size, 24, 64))
+      if (ImGui::SliderInt(GvT("MEM1 Size (MB)"), (int*)&mem1Size, 24, 64))
       {
         Config::SetBaseOrCurrent(Config::MAIN_MEM1_SIZE, mem1Size * 0x100000);
         Config::Save();
       }
 
       u32 mem2Size = Config::Get(Config::MAIN_MEM2_SIZE) / 0x100000;
-      if (ImGui::SliderInt("MEM2 Size (MB)", (int*)&mem2Size, 64, 128))
+      if (ImGui::SliderInt(GvT("MEM2 Size (MB)"), (int*)&mem2Size, 64, 128))
       {
         Config::SetBaseOrCurrent(Config::MAIN_MEM2_SIZE, mem2Size * 0x100000);
         Config::Save();
@@ -2263,15 +2264,15 @@ void CreateAdvancedTab(UIState* state)
     }
 
     ImGui::TextWrapped(
-        "Adjusts the amount of RAM in the emulated console.\n\n"
+        GvT("Adjusts the amount of RAM in the emulated console.\n\n"
         "WARNING: Enabling this will completely break many games. Only a small number "
-        "of games can benefit from this.");
+        "of games can benefit from this."));
   }
 
-  if (ImGui::CollapsingHeader("Custom RTC Options"))
+  if (ImGui::CollapsingHeader(GvT("Custom RTC Options")))
   {
     bool customRTCEnable = Config::Get(Config::MAIN_CUSTOM_RTC_ENABLE);
-    if (ImGui::Checkbox("Enable Custom RTC", &customRTCEnable))
+    if (ImGui::Checkbox(GvT("Enable Custom RTC"), &customRTCEnable))
     {
       Config::SetBaseOrCurrent(Config::MAIN_CUSTOM_RTC_ENABLE, customRTCEnable);
       Config::Save();
@@ -2292,12 +2293,12 @@ void CreateAdvancedTab(UIState* state)
       int second = timeinfo->tm_sec;
 
       bool date_changed = false;
-      date_changed |= ImGui::InputInt("Year", &year, 1, 100);
-      date_changed |= ImGui::InputInt("Month", &month, 1, 12);
-      date_changed |= ImGui::InputInt("Day", &day, 1, 31);
-      date_changed |= ImGui::InputInt("Hour", &hour, 1, 23);
-      date_changed |= ImGui::InputInt("Minute", &minute, 1, 59);
-      date_changed |= ImGui::InputInt("Second", &second, 1, 59);
+      date_changed |= ImGui::InputInt(GvT("Year"), &year, 1, 100);
+      date_changed |= ImGui::InputInt(GvT("Month"), &month, 1, 12);
+      date_changed |= ImGui::InputInt(GvT("Day"), &day, 1, 31);
+      date_changed |= ImGui::InputInt(GvT("Hour"), &hour, 1, 23);
+      date_changed |= ImGui::InputInt(GvT("Minute"), &minute, 1, 59);
+      date_changed |= ImGui::InputInt(GvT("Second"), &second, 1, 59);
 
       if (date_changed)
       {
@@ -2330,7 +2331,7 @@ void CreateAdvancedTab(UIState* state)
 
 void CreatePathsTab(UIState* state)
 {
-  ImGui::Text("Game Folders");
+  ImGui::Text(GvT("Game Folders"));
   if (ImGui::BeginListBox("##folders"))
   {
     for (auto path : m_paths)
@@ -2348,7 +2349,7 @@ void CreatePathsTab(UIState* state)
     ImGui::BeginDisabled();
   }
 
-  if (ImGui::Button("Remove Path"))
+  if (ImGui::Button(GvT("Remove Path")))
   {
     if (state->selectedPath != "")
     {
@@ -2365,7 +2366,7 @@ void CreatePathsTab(UIState* state)
   }
 
   ImGui::SameLine();
-  if (ImGui::Button("Add Path"))
+  if (ImGui::Button(GvT("Add Path")))
   {
     state->controlsDisabled = true;
     UWP::OpenGameFolderPicker([state](std::string path) {
@@ -2390,7 +2391,7 @@ void CreatePathsTab(UIState* state)
   ImGui::Spacing();
   ImGui::Separator();
 
-  if (ImGui::Button("Set Dolphin User Folder Location"))
+  if (ImGui::Button(GvT("Set Dolphin User Folder Location")))
   {
     state->controlsDisabled = true;
     UWP::OpenNewUserPicker([=](std::string path) {
@@ -2411,7 +2412,7 @@ void CreatePathsTab(UIState* state)
     UICommon::Init();
   }
 
-  if (ImGui::Button("Reset Dolphin User Folder Location"))
+  if (ImGui::Button(GvT("Reset Dolphin User Folder Location")))
   {
     UWP::ResetUserLocation();
 
@@ -2430,10 +2431,10 @@ void CreatePathsTab(UIState* state)
 
   if (ImGui::BeginPopupModal("Warning"))
   {
-    ImGui::TextWrapped("The folder path you have selected is not writable! Please check that you "
-                       "have the correct permissions for the folder you have selected.");
+    ImGui::TextWrapped(GvT("The folder path you have selected is not writable! Please check that you "
+                       "have the correct permissions for the folder you have selected."));
     ImGui::Separator();
-    if (ImGui::Button("OK"))
+    if (ImGui::Button(GvT("OK")))
     {
       ImGui::CloseCurrentPopup();
     }
@@ -2443,8 +2444,8 @@ void CreatePathsTab(UIState* state)
 
   ImGui::Spacing();
   ImGui::Separator();
-  ImGui::TextWrapped("Note: Please remember to do your USB filesystem setup, or paths to "
-                     "your USB will not work properly!");
+  ImGui::TextWrapped(GvT("Note: Please remember to do your USB filesystem setup, or paths to "
+                     "your USB will not work properly!"));
 }
 
 void CreateAchievementsTab(UIState* state)
@@ -2467,7 +2468,7 @@ void CreateAchievementsTab(UIState* state)
   const bool is_running = Core::GetState(Core::System::GetInstance()) != Core::State::Uninitialized;
   const bool logged_in = !Config::Get(Config::RA_API_TOKEN).empty();
 
-  if (ImGui::Checkbox("Enable RetroAchievements.org Integration", &integration_enabled))
+  if (ImGui::Checkbox(GvT("Enable RetroAchievements.org Integration"), &integration_enabled))
   {
     Config::SetBaseOrCurrent(Config::RA_ENABLED, integration_enabled);
     Config::Save();
@@ -2475,19 +2476,19 @@ void CreateAchievementsTab(UIState* state)
   if (ImGui::IsItemHovered())
   {
     ImGui::SetTooltip(
-        "Enable integration with RetroAchievements for earning achievements and competing in "
+        GvT("Enable integration with RetroAchievements for earning achievements and competing in "
         "leaderboards.\n\n"
         "Must log in with a RetroAchievements account to use. Dolphin does not save your "
-        "password locally and uses an API token to maintain login.");
+        "password locally and uses an API token to maintain login."));
   }
 
   if (integration_enabled)
   {
     if (!logged_in)
     {
-      ImGui::Text("Username");
+      ImGui::Text(GvT("Username"));
       ImGui::SameLine();
-      if (ImGui::Button("Edit Username"))
+      if (ImGui::Button(GvT("Edit Username")))
       {
         UWP::ShowKeyboard();
         ImGui::SetKeyboardFocusHere();
@@ -2502,9 +2503,9 @@ void CreateAchievementsTab(UIState* state)
 
       ImGui::Spacing();
 
-      ImGui::Text("Password");
+      ImGui::Text(GvT("Password"));
       ImGui::SameLine();
-      if (ImGui::Button("Edit Password"))
+      if (ImGui::Button(GvT("Edit Password")))
       {
         UWP::ShowKeyboard();
         ImGui::SetKeyboardFocusHere();
@@ -2520,7 +2521,7 @@ void CreateAchievementsTab(UIState* state)
       }
 
       ImGui::BeginDisabled(is_running);
-      if (ImGui::Button("Log In"))
+      if (ImGui::Button(GvT("Log In")))
       {
 #ifdef _WIN32
         OutputDebugStringA(
@@ -2598,7 +2599,7 @@ void CreateAchievementsTab(UIState* state)
 
         // User name and points
         ImGui::Text("%s", user_info->display_name);
-        ImGui::Text("%u points", user_info->score);
+        ImGui::Text(GvT("%u points"), user_info->score);
 
         // User badge/icon
         const AchievementManager::Badge& player_badge = instance.GetPlayerBadge();
@@ -2643,7 +2644,7 @@ void CreateAchievementsTab(UIState* state)
 
         ImGui::EndGroup();
 
-        if (ImGui::Button("Log Out"))
+        if (ImGui::Button(GvT("Log Out")))
         {
 #ifdef _WIN32
           OutputDebugStringA("RetroAchievements: User logged out\n");
@@ -2655,7 +2656,7 @@ void CreateAchievementsTab(UIState* state)
       }
       else
       {
-        if (ImGui::Button("Log Out"))
+        if (ImGui::Button(GvT("Log Out")))
         {
 #ifdef _WIN32
           OutputDebugStringA("RetroAchievements: User logged out\n");
@@ -2673,7 +2674,7 @@ void CreateAchievementsTab(UIState* state)
         rc_client_get_user_game_summary(instance.GetClient(), &game_summary);
 
         ImGui::Text("%s", instance.GetGameDisplayName().data());
-        ImGui::Text("Unlocked %u/%u achievements worth %u/%u points",
+        ImGui::Text(GvT("Unlocked %u/%u achievements worth %u/%u points"),
                     game_summary.num_unlocked_achievements, game_summary.num_core_achievements,
                     game_summary.points_unlocked, game_summary.points_core);
 
@@ -2694,10 +2695,10 @@ void CreateAchievementsTab(UIState* state)
       }
     }
     ImGui::Separator();
-    ImGui::Text("Function Settings");
+    ImGui::Text(GvT("Function Settings"));
 
     ImGui::BeginDisabled(!logged_in || (is_running && !hardcore_enabled));
-    if (ImGui::Checkbox("Enable Hardcore Mode", &hardcore_enabled))
+    if (ImGui::Checkbox(GvT("Enable Hardcore Mode"), &hardcore_enabled))
     {
       Config::SetBaseOrCurrent(Config::RA_HARDCORE_ENABLED, hardcore_enabled);
       Config::Save();
@@ -2705,7 +2706,7 @@ void CreateAchievementsTab(UIState* state)
     if (ImGui::IsItemHovered())
     {
       ImGui::SetTooltip(
-          "Enable Hardcore Mode on RetroAchievements.\n\n"
+          GvT("Enable Hardcore Mode on RetroAchievements.\n\n"
           "Hardcore Mode is intended to provide an experience as close to gaming on the original "
           "hardware as possible. RetroAchievements rankings are primarily oriented towards "
           "Hardcore "
@@ -2719,12 +2720,12 @@ void CreateAchievementsTab(UIState* state)
           "- Debug UI\n"
           "- Freelook\n\n"
           "This cannot be turned on while a game is playing.\n"
-          "Close your current game before enabling.");
+          "Close your current game before enabling."));
     }
     ImGui::EndDisabled();
 
     ImGui::BeginDisabled(!logged_in);
-    if (ImGui::Checkbox("Enable Unofficial Achievements", &unofficial_enabled))
+    if (ImGui::Checkbox(GvT("Enable Unofficial Achievements"), &unofficial_enabled))
     {
       Config::SetBaseOrCurrent(Config::RA_UNOFFICIAL_ENABLED, unofficial_enabled);
       Config::Save();
@@ -2732,14 +2733,14 @@ void CreateAchievementsTab(UIState* state)
     if (ImGui::IsItemHovered())
     {
       ImGui::SetTooltip(
-          "Enable unlocking unofficial achievements as well as official achievements.\n\n"
+          GvT("Enable unlocking unofficial achievements as well as official achievements.\n\n"
           "Unofficial achievements may be optional or unfinished achievements that have not been "
           "deemed official by RetroAchievements and may be useful for testing or simply for "
           "fun.\n\n"
-          "Setting takes effect on next game load.");
+          "Setting takes effect on next game load."));
     }
 
-    if (ImGui::Checkbox("Enable Encore Mode", &encore_enabled))
+    if (ImGui::Checkbox(GvT("Enable Encore Mode"), &encore_enabled))
     {
       Config::SetBaseOrCurrent(Config::RA_ENCORE_ENABLED, encore_enabled);
       Config::Save();
@@ -2747,14 +2748,14 @@ void CreateAchievementsTab(UIState* state)
     if (ImGui::IsItemHovered())
     {
       ImGui::SetTooltip(
-          "Enable unlocking achievements in Encore Mode.\n\n"
+          GvT("Enable unlocking achievements in Encore Mode.\n\n"
           "Encore Mode re-enables achievements the player has already unlocked on the site so that "
           "the player will be notified if they meet the unlock conditions again, useful for custom "
           "speedrun criteria or simply for fun.\n\n"
-          "Setting takes effect on next game load.");
+          "Setting takes effect on next game load."));
     }
 
-    if (ImGui::Checkbox("Enable Spectator Mode", &spectator_enabled))
+    if (ImGui::Checkbox(GvT("Enable Spectator Mode"), &spectator_enabled))
     {
       Config::SetBaseOrCurrent(Config::RA_SPECTATOR_ENABLED, spectator_enabled);
       Config::Save();
@@ -2762,36 +2763,36 @@ void CreateAchievementsTab(UIState* state)
     if (ImGui::IsItemHovered())
     {
       ImGui::SetTooltip(
-          "Enable unlocking achievements in Spectator Mode.\n\n"
+          GvT("Enable unlocking achievements in Spectator Mode.\n\n"
           "While in Spectator Mode, achievements and leaderboards will be processed and displayed "
           "on screen, but will not be submitted to the server.\n\n"
           "If this is on at game launch, it will not be turned off until game close, because a "
           "RetroAchievements session will not be created.\n\n"
-          "If this is off at game launch, it can be toggled freely while the game is running.");
+          "If this is off at game launch, it can be toggled freely while the game is running."));
     }
     ImGui::EndDisabled();
 
     ImGui::Separator();
-    ImGui::Text("Display Settings");
+    ImGui::Text(GvT("Display Settings"));
 
 #ifndef WINRT_XBOX  // We cannot use Discord RPC on Xbox as you cannot launch the Discord Win32 app.
 #ifdef USE_DISCORD_PRESENCE
     ImGui::BeginDisabled(!Config::Get(Config::MAIN_USE_DISCORD_PRESENCE));
-    if (ImGui::Checkbox("Enable Discord Presence", &discord_presence_enabled))
+    if (ImGui::Checkbox(GvT("Enable Discord Presence"), &discord_presence_enabled))
     {
       Config::SetBaseOrCurrent(Config::RA_DISCORD_PRESENCE_ENABLED, discord_presence_enabled);
       Config::Save();
     }
     if (ImGui::IsItemHovered())
     {
-      ImGui::SetTooltip("Use RetroAchievements rich presence in your Discord status.\n\n"
-                        "Show Current Game on Discord must be enabled.");
+      ImGui::SetTooltip(GvT("Use RetroAchievements rich presence in your Discord status.\n\n"
+                        "Show Current Game on Discord must be enabled."));
     }
     ImGui::EndDisabled();
 #endif
 #endif
 
-    if (ImGui::Checkbox("Enable Progress Notifications", &progress_enabled))
+    if (ImGui::Checkbox(GvT("Enable Progress Notifications"), &progress_enabled))
     {
       Config::SetBaseOrCurrent(Config::RA_PROGRESS_ENABLED, progress_enabled);
       Config::Save();
@@ -2799,13 +2800,13 @@ void CreateAchievementsTab(UIState* state)
     if (ImGui::IsItemHovered())
     {
       ImGui::SetTooltip(
-          "Enable progress notifications on achievements.\n\n"
+          GvT("Enable progress notifications on achievements.\n\n"
           "Displays a brief popup message whenever the player makes progress on an achievement "
-          "that tracks an accumulated value, such as 60 out of 120 stars.");
+          "that tracks an accumulated value, such as 60 out of 120 stars."));
     }
   }
 #else
-  ImGui::TextWrapped("RetroAchievements support is not enabled in this build.");
+  ImGui::TextWrapped(GvT("RetroAchievements support is not enabled in this build."));
 #endif
 }
 
@@ -2813,47 +2814,47 @@ void DrawSettingsMenu(UIState* state, float frame_scale)
 {
   if (ImGui::BeginListBox("##tabs", ImVec2(100 * frame_scale, -1)))
   {
-    if (ImGui::Selectable("General", state->selectedTab == General))
+    if (ImGui::Selectable(GvT("General"), state->selectedTab == General))
     {
       state->selectedTab = General;
     }
-    if (ImGui::Selectable("Interface", state->selectedTab == Interface))
+    if (ImGui::Selectable(GvT("Interface"), state->selectedTab == Interface))
     {
       state->selectedTab = Interface;
     }
-    if (ImGui::Selectable("Graphics", state->selectedTab == Graphics))
+    if (ImGui::Selectable(GvT("Graphics"), state->selectedTab == Graphics))
     {
       state->selectedTab = Graphics;
     }
-    if (ImGui::Selectable("Audio", state->selectedTab == Audio))
+    if (ImGui::Selectable(GvT("Audio"), state->selectedTab == Audio))
     {
       state->selectedTab = Audio;
     }
-    if (ImGui::Selectable("Controls", state->selectedTab == Controls))
+    if (ImGui::Selectable(GvT("Controls"), state->selectedTab == Controls))
     {
       state->selectedTab = Controls;
     }
-    if (ImGui::Selectable("GameCube", state->selectedTab == GC))
+    if (ImGui::Selectable(GvT("GameCube"), state->selectedTab == GC))
     {
       state->selectedTab = GC;
     }
-    if (ImGui::Selectable("Wii", state->selectedTab == Wii))
+    if (ImGui::Selectable(GvT("Wii"), state->selectedTab == Wii))
     {
       state->selectedTab = Wii;
     }
-    if (ImGui::Selectable("Advanced", state->selectedTab == Advanced))
+    if (ImGui::Selectable(GvT("Advanced"), state->selectedTab == Advanced))
     {
       state->selectedTab = Advanced;
     }
-    if (ImGui::Selectable("Paths", state->selectedTab == Paths))
+    if (ImGui::Selectable(GvT("Paths"), state->selectedTab == Paths))
     {
       state->selectedTab = Paths;
     }
-    if (ImGui::Selectable("Achievements", state->selectedTab == Achievements))
+    if (ImGui::Selectable(GvT("Achievements"), state->selectedTab == Achievements))
     {
       state->selectedTab = Achievements;
     }
-    if (ImGui::Selectable("About", state->selectedTab == About))
+    if (ImGui::Selectable(GvT("About"), state->selectedTab == About))
     {
       state->selectedTab = About;
     }
@@ -2898,7 +2899,7 @@ void DrawSettingsMenu(UIState* state, float frame_scale)
       break;
     case About:
       ImGui::TextWrapped(
-          "Dolphin Emulator on UWP - Version 1.1.9.1 Beta (Based on Dolphin 2506-340)\n\n"
+          GvT("Dolphin Emulator on UWP - Version 1.1.9.1 Beta (Based on Dolphin 2506-340)\n\n"
           "This is a fork of Dolphin Emulator introducing Xbox support with a big picture "
           "frontend\n\n"
           "Credits:\n\n"
@@ -2907,7 +2908,7 @@ void DrawSettingsMenu(UIState* state, float frame_scale)
           "worleydl: For his oct2024-rebase branch (it helped so much)\n"
           "SirManglers Ko-Fi: https://ko-fi.com/sirmangler\n"
           "Sterns Ko-Fi: https://ko-fi.com/stern\n\n"
-          "Dolphin Emulator is licensed under GPLv2+ and is not associated with Nintendo.");
+          "Dolphin Emulator is licensed under GPLv2+ and is not associated with Nintendo."));
       break;
     }
 
