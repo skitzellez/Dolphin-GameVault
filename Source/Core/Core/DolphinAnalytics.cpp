@@ -56,19 +56,10 @@ void DolphinAnalytics::AndroidSetGetValFunc(std::function<std::string(std::strin
 
 DolphinAnalytics::DolphinAnalytics()
 {
-  m_last_analytics_enabled = Config::Get(Config::MAIN_ANALYTICS_ENABLED);
-
   ReloadConfig();
   MakeBaseBuilder();
 
-  m_config_changed_callback_id = Config::AddConfigChangedCallback([this] {
-    bool current_analytics_enabled = Config::Get(Config::MAIN_ANALYTICS_ENABLED);
-    if (m_last_analytics_enabled != current_analytics_enabled)
-    {
-      m_last_analytics_enabled = current_analytics_enabled;
-      ReloadConfig();
-    }
-  });
+  m_config_changed_callback_id = Config::AddConfigChangedCallback([this] { ReloadConfig(); });
 }
 
 DolphinAnalytics::~DolphinAnalytics()
@@ -88,7 +79,7 @@ void DolphinAnalytics::ReloadConfig()
 
   // Install the HTTP backend if analytics support is enabled.
   std::unique_ptr<Common::AnalyticsReportingBackend> new_backend;
-  if (m_last_analytics_enabled)
+  if (Config::Get(Config::MAIN_ANALYTICS_ENABLED))
   {
 #if defined(ANDROID)
     new_backend = std::make_unique<Common::AndroidAnalyticsBackend>(ANALYTICS_ENDPOINT);
