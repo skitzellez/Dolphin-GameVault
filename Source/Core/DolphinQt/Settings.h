@@ -236,7 +236,7 @@ private:
 
   std::shared_ptr<NetPlay::NetPlayClient> m_client;
   std::shared_ptr<NetPlay::NetPlayServer> m_server;
-  Common::EventHook m_hotplug_event_hook;
+  ControllerInterface::HotplugCallbackHandle m_hotplug_callback_handle;
   Config::ConfigChangedCallbackID m_config_changed_callback_id;
 };
 
