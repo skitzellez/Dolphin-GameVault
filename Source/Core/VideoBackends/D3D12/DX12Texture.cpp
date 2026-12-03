@@ -6,6 +6,9 @@
 #include "Common/Align.h"
 #include "Common/Assert.h"
 #include "Common/StringUtil.h"
+#include "Common/Config/Config.h"
+#include "Common/Logging/Log.h"
+#include "Core/Config/MainSettings.h"
 
 #include "VideoBackends/D3D12/Common.h"
 #include "VideoBackends/D3D12/D3D12Gfx.h"
@@ -116,6 +119,22 @@ std::unique_ptr<DXTexture> DXTexture::Create(const TextureConfig& config, std::s
   HRESULT hr = g_dx_context->GetDevice()->CreateCommittedResource(
       &heap_properties, D3D12_HEAP_FLAG_NONE, &resource_desc, resource_state,
       config.IsRenderTarget() ? &optimized_clear_value : nullptr, IID_PPV_ARGS(&resource));
+  if (hr == DXGI_ERROR_DEVICE_REMOVED || hr == DXGI_ERROR_DEVICE_RESET || hr == DXGI_ERROR_DEVICE_HUNG)
+  {
+    // Game Vault: the console took the D3D12 device away (players' reports 11-28 / 12-02, about 2 s into a game:
+    // "device removed ... will not respond to more commands"). The assert box that followed has nobody to answer it
+    // on an Xbox and ended Dolphin. Logged once instead, and the next start uses D3D11, as GvNoPictureCheck does.
+    static bool told = false;
+    if (!told)
+    {
+      told = true;
+      ERROR_LOG_FMT(VIDEO, "Game Vault: the D3D12 device was lost ({}); video backend set to D3D (D3D11) for the next start",
+                    DX12HRWrap(hr));
+      Config::SetBase(Config::MAIN_GFX_BACKEND, "D3D");
+      Config::Save();
+    }
+    return nullptr;
+  }
   ASSERT_MSG(VIDEO, SUCCEEDED(hr), "Failed to create D3D12 texture resource: {}", DX12HRWrap(hr));
   if (FAILED(hr))
     return nullptr;
