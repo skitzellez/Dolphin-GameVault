@@ -238,6 +238,8 @@ std::unique_ptr<BootParameters> BootParameters::GenerateFromFile(std::vector<std
 
   static const std::unordered_set<std::string> disc_image_extensions = {
       {".gcm", ".bin", ".iso", ".tgc", ".wbfs", ".ciso", ".gcz", ".wia", ".rvz", ".nfs", ".dol",
+       // Game Vault: a plain GameCube / Wii image named .wux / .wud (Game Vault checks its disc header first)
+       ".wux", ".wud",
        ".elf"}};
   if (disc_image_extensions.contains(extension))
   {
