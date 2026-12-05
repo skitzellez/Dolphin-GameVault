@@ -35,6 +35,10 @@ void SetSharedFileOpener(SharedFileOpener opener);
 void* OpenSharedFile(const std::string& path);  // a HANDLE, or nullptr
 #endif
 
+// Game Vault: a file on a PC's shared folder or a NAS ("smb://...", Common/GvRemoteFile.cpp), read-only
+struct RemoteFile;
+size_t ReadRemoteFile(RemoteFile* file, u64 offset, void* data, size_t length);
+
 // simple wrapper for cstdlib file functions to
 // hopefully will make error checking easier
 // and make forgetting an fclose() harder
@@ -67,7 +71,15 @@ public:
   bool ReadArray(T* elements, size_t count, size_t* num_read = nullptr)
   {
     size_t read_count = 0;
-    if (!IsOpen() || count != (read_count = std::fread(elements, sizeof(T), count, m_file)))
+    if (m_remote)
+    {
+      const size_t got = ReadRemoteFile(m_remote, m_remote_pos, elements, count * sizeof(T));
+      m_remote_pos += got;
+      read_count = got / sizeof(T);
+      if (read_count != count)
+        m_good = false;
+    }
+    else if (!IsOpen() || count != (read_count = std::fread(elements, sizeof(T), count, m_file)))
       m_good = false;
 
     if (num_read)
@@ -80,7 +92,7 @@ public:
   requires(std::is_trivially_copyable_v<T>)
   bool WriteArray(const T* elements, size_t count)
   {
-    if (!IsOpen() || count != std::fwrite(elements, sizeof(T), count, m_file))
+    if (m_remote || !IsOpen() || count != std::fwrite(elements, sizeof(T), count, m_file))
       m_good = false;
 
     return m_good;
@@ -107,7 +119,7 @@ public:
 
   bool WriteString(std::string_view str) { return WriteBytes(str.data(), str.size()); }
 
-  bool IsOpen() const { return nullptr != m_file; }
+  bool IsOpen() const { return nullptr != m_file || nullptr != m_remote; }
   // m_good is set to false when a read, write or other function fails
   bool IsGood() const { return m_good; }
   explicit operator bool() const { return IsGood() && IsOpen(); }
@@ -124,13 +136,15 @@ public:
   void ClearError()
   {
     m_good = true;
-    if (IsOpen())
+    if (m_file)
       std::clearerr(m_file);
   }
 
 private:
   std::FILE* m_file;
   bool m_good;
+  RemoteFile* m_remote = nullptr;   // Game Vault: a network file instead of m_file
+  u64 m_remote_pos = 0;
 };
 
 }  // namespace File

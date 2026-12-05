@@ -27,6 +27,7 @@
 
 #include "Common/CommonTypes.h"
 #include "Common/FileUtil.h"
+#include "Common/GvRemoteFile.h"
 
 namespace File
 {
@@ -78,12 +79,23 @@ void IOFile::Swap(IOFile& other) noexcept
 {
   std::swap(m_file, other.m_file);
   std::swap(m_good, other.m_good);
+  std::swap(m_remote, other.m_remote);
+  std::swap(m_remote_pos, other.m_remote_pos);
 }
 
 bool IOFile::Open(const std::string& filename, const char openmode[],
                   [[maybe_unused]] SharedAccess sh)
 {
   Close();
+
+  // Game Vault: a network game (smb://...), read-only
+  if (IsRemotePath(filename))
+  {
+    m_remote = openmode[0] == 'r' && !std::strchr(openmode, '+') ? OpenRemoteFile(filename) : nullptr;
+    m_remote_pos = 0;
+    m_good = m_remote != nullptr;
+    return m_good;
+  }
 
 #ifdef _WIN32
   if (sh == SharedAccess::Default)
@@ -124,6 +136,13 @@ bool IOFile::Open(const std::string& filename, const char openmode[],
 
 bool IOFile::Close()
 {
+  if (m_remote)
+  {
+    ReleaseRemoteFile(m_remote);
+    m_remote = nullptr;
+    m_remote_pos = 0;
+    return m_good;
+  }
   if (!IsOpen() || 0 != std::fclose(m_file))
     m_good = false;
 
@@ -133,6 +152,13 @@ bool IOFile::Close()
 
 IOFile IOFile::Duplicate(const char openmode[]) const
 {
+  if (m_remote)
+  {
+    IOFile copy;
+    copy.m_remote = AddRefRemoteFile(m_remote);
+    copy.m_remote_pos = m_remote_pos;
+    return copy;
+  }
 #ifdef _WIN32
   return IOFile(_fdopen(_dup(_fileno(m_file)), openmode));
 #else   // _WIN32
@@ -149,6 +175,8 @@ void IOFile::SetHandle(std::FILE* file)
 
 u64 IOFile::GetSize() const
 {
+  if (m_remote)
+    return RemoteFileSize(m_remote);
   if (IsOpen())
     return File::GetSize(m_file);
   else
@@ -173,6 +201,17 @@ bool IOFile::Seek(s64 offset, SeekOrigin origin)
     return false;
   }
 
+  if (m_remote)
+  {
+    const s64 base = origin == SeekOrigin::Begin ? 0 :
+                     origin == SeekOrigin::Current ? static_cast<s64>(m_remote_pos) :
+                                                     static_cast<s64>(RemoteFileSize(m_remote));
+    if (base + offset < 0)
+      m_good = false;
+    else
+      m_remote_pos = static_cast<u64>(base + offset);
+    return m_good;
+  }
   if (!IsOpen() || 0 != fseeko(m_file, offset, fseek_origin))
     m_good = false;
 
@@ -181,6 +220,8 @@ bool IOFile::Seek(s64 offset, SeekOrigin origin)
 
 u64 IOFile::Tell() const
 {
+  if (m_remote)
+    return m_remote_pos;
   if (IsOpen())
     return ftello(m_file);
   else
@@ -189,6 +230,8 @@ u64 IOFile::Tell() const
 
 bool IOFile::Flush()
 {
+  if (m_remote)
+    return m_good;
   if (!IsOpen() || 0 != std::fflush(m_file))
     m_good = false;
 
@@ -198,7 +241,7 @@ bool IOFile::Flush()
 bool IOFile::Resize(u64 size)
 {
 #ifdef _WIN32
-  if (!IsOpen() || 0 != _chsize_s(_fileno(m_file), size))
+  if (m_remote || !IsOpen() || 0 != _chsize_s(_fileno(m_file), size))
 #else
   // TODO: handle 64bit and growing
   if (!IsOpen() || 0 != ftruncate(fileno(m_file), size))

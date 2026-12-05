@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include "Common/FileUtil.h"
+#include "Common/GvRemoteFile.h"
 
 #include <algorithm>
 #include <chrono>
@@ -115,6 +116,17 @@ FileInfo::FileInfo(const char* path)
       m_size = 0;
     m_exists = fs::exists(m_status);
 #ifdef _WIN32
+    // Game Vault: a network game (smb://...): its size from the share
+    if (!m_exists && IsRemotePath(path))
+    {
+      u64 size = 0;
+      if (RemoteStat(path, &size))
+      {
+        m_status.type(fs::file_type::regular);
+        m_size = size;
+        m_exists = true;
+      }
+    }
     // Game Vault: the game file shared through the link (a drive this app may not look into itself)
     if (!m_exists)
     {

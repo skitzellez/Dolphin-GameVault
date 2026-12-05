@@ -2,6 +2,7 @@
 #include "Host.h"
 
 #include "UWPUtils.h"
+#include "Common/GvRemoteFile.h"
 #include "Common/GvTestKeys.h"
 
 #include <windows.h>
@@ -865,6 +866,11 @@ struct App : implements<App, IFrameworkViewSource, IFrameworkView>
         else if (arg.Name() == winrt::hstring(L"disctoken"))
         {
           g_share_token = arg.Value();
+        }
+        else if (arg.Name() == winrt::hstring(L"netcred"))
+        {
+          // Game Vault: the one-time sign-in file for a network game (smb://...), read now and deleted
+          File::SetRemoteCredFile(winrt::to_string(arg.Value()));
         }
         else if (arg.Name() == winrt::hstring(L"fsr"))
         {
