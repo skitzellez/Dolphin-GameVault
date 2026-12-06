@@ -126,7 +126,7 @@ Game Vault changes by **[Skitzelles](https://github.com/skitzellez)**.
 # DolphinUWP - A GameCube and Wii Emulator
 
 ![GitHub Actions Workflow Status](https://img.shields.io/github/actions/workflow/status/SternXD/dolphin/buildwinrt.yml)
-[![Discord Server](https://img.shields.io/discord/1007582798598647889?color=%235CA8FA&label=Xbox%20Emulation%20Hub&logo=discord&logoColor=white)]([https://discord.com/invite/emulation-collective-1007582798598647889](https://discord.gg/emulation-collective-1007582798598647889))
+[![Discord Server](https://img.shields.io/discord/1007582798598647889?color=%235CA8FA&label=Xbox%20Emulation%20Hub&logo=discord&logoColor=white)](https://discord.gg/WCmxvvxHqu)
 
 Dolphin is an emulator for running GameCube and Wii games on Windows,
 Linux, macOS, recent Android devices, and UWP/Xbox (Because of this fork). It's licensed under the terms
