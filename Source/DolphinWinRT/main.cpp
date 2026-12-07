@@ -635,6 +635,23 @@ struct App : implements<App, IFrameworkViewSource, IFrameworkView>
         if (g_shutdown_requested.TestAndClear())
         {
           NOTICE_LOG_FMT(CORE, "Game Vault trace: shutdown requested");
+          // Game Vault 12-07: a game that will not stop must not hold the player: after 12 s, back to Game Vault
+          // (or out) anyway
+          if (!m_launchOnExit.empty())
+          {
+            std::thread([uri = m_launchOnExit] {
+              std::this_thread::sleep_for(std::chrono::seconds(12));
+              GvLog("exit: the game did not stop in 12 s, back to Game Vault anyway");
+              try
+              {
+                winrt::Windows::System::Launcher::LaunchUriAsync(winrt::Windows::Foundation::Uri{uri}).get();
+              }
+              catch (...)
+              {
+              }
+              std::_Exit(0);
+            }).detach();
+          }
           if (NetPlay::IsNetPlayRunning())
             NetPlay::SendPowerButtonEvent();
 

@@ -288,39 +288,12 @@ void DrawInGameMenu()
 
         if (ImGui::Button(GvT("Exit Game")))
         {
-          if (!UWP::g_tried_graceful_shutdown.TestAndClear())
-          {
-            // First hide the menu and clear any OSD messages
-            s_show_menu = false;
-            ClearMessages();
-
-            // Wait for any pending GPU operations to complete
-            if (g_gfx)
-            {
-              g_gfx->WaitForGPUIdle();
-            }
-
-            // Stop the core first to prevent event processing
-            Core::Stop(Core::System::GetInstance());
-            Core::Shutdown(Core::System::GetInstance());
-
-            // Request shutdown but DO NOT force a frontend reset immediately
-            UWP::g_shutdown_requested.Set();
-
-            // If we want to return to the frontend later, we can set this after proper cleanup
-            // UWP::g_needs_frontend_reset.Set();
-          }
-          else
-          {
-            // If we've already tried graceful shutdown once, force exit
-            if (g_gfx)
-            {
-              g_gfx->WaitForGPUIdle();
-            }
-            Core::Stop(Core::System::GetInstance());
-            Core::Shutdown(Core::System::GetInstance());
-            exit(0);
-          }
+          // Game Vault 12-07 (Fonslayer: Exit Game froze instead of going back): this menu is drawn on the
+          // video thread, and Core::Stop + Core::Shutdown from here waited on this same thread for good. Only
+          // ask: the app's main loop (DolphinWinRT main.cpp) stops the game and opens Game Vault (launchOnExit).
+          s_show_menu = false;
+          ClearMessages();
+          UWP::g_shutdown_requested.Set();
         }
 
         ImGui::EndTabItem();
