@@ -58,6 +58,7 @@
 #include "Core/HW/ProcessorInterface.h"
 #include "Core/Host.h"
 #include "Core/HotkeyManager.h"
+#include "InputCommon/ControllerInterface/ControllerInterface.h"
 #include "Core/IOS/STM/STM.h"
 
 #define SDL_MAIN_HANDLED
@@ -698,6 +699,57 @@ struct App : implements<App, IFrameworkViewSource, IFrameworkView>
             }
           }
 
+          // Game Vault 12-07 (bizzle6791 10-28: one combo back to Game Vault in every emulator): Menu + LB + RB held
+          // for 2 seconds on any controller stops the game and opens Game Vault, as the menu's Exit Game
+          {
+            static auto gv_quick_since = std::chrono::steady_clock::time_point{};
+            static auto gv_quick_poll = std::chrono::steady_clock::time_point{};
+            static bool gv_quick = false;
+            static auto gv_quick_stop_at = std::chrono::steady_clock::time_point{};
+            const auto now = std::chrono::steady_clock::now();
+            if (now - gv_quick_poll > std::chrono::milliseconds(100))
+            {
+              gv_quick_poll = now;
+              gv_quick = false;
+              for (const std::string& name : g_controller_interface.GetAllDeviceStrings())
+              {
+                if (name.rfind("WGInput/", 0) != 0)
+                  continue;
+                ciface::Core::DeviceQualifier q;
+                q.FromString(name);
+                const auto dev = g_controller_interface.FindDevice(q);
+                if (!dev)
+                  continue;
+                int held = 0;
+                for (const ciface::Core::Device::Input* in : dev->Inputs())
+                {
+                  const std::string n = in->GetName();
+                  if ((n == "Menu" || n == "Bumper L" || n == "Bumper R") && in->GetState() > 0.5)
+                    held++;
+                }
+                gv_quick |= held == 3;
+              }
+              if (!gv_quick)
+                gv_quick_since = {};
+              else if (gv_quick_since == std::chrono::steady_clock::time_point{})
+                gv_quick_since = now;
+              else if (now - gv_quick_since >= std::chrono::seconds(2))
+              {
+                gv_quick_since = {};
+                GvLog("pad: Menu + LB + RB held, back to Game Vault");
+                // paused first, as the menu does before its Exit Game: a running game did not stop in 12 s
+                // (Luigi's Mansion, 12-07 console test)
+                Core::SetState(Core::System::GetInstance(), Core::State::Paused);
+                gv_quick_stop_at = now + std::chrono::milliseconds(300);
+              }
+            }
+            if (gv_quick_stop_at != std::chrono::steady_clock::time_point{} && now >= gv_quick_stop_at)
+            {
+              gv_quick_stop_at = {};
+              g_shutdown_requested.Set();
+            }
+          }
+
           if (gv_menu_test || HotkeyManagerEmu::IsPressed(HK_TOGGLE_ONSCREEN_MENU, false))
           {
             OSD::ToggleShowSettings();
@@ -729,13 +781,24 @@ struct App : implements<App, IFrameworkViewSource, IFrameworkView>
       // If there's another frontend, boot to that.
       if (!m_launchOnExit.empty())
       {
-        winrt::Windows::Foundation::Uri m_uri{m_launchOnExit};
-        auto asyncOperation = winrt::Windows::System::Launcher::LaunchUriAsync(m_uri);
-        asyncOperation.Completed([](winrt::Windows::Foundation::IAsyncOperation<bool> const& sender,
-                                    winrt::Windows::Foundation::AsyncStatus const asyncStatus) {
-          CoreApplication::Exit();
-          return;
-        });
+        // Game Vault 12-07: wait here for the launch, pumping this window's events, then end: going on to Dolphin's
+        // own menu left the launch unfinished, and Game Vault only came back with the 12 s safety exit
+        try
+        {
+          auto launch = winrt::Windows::System::Launcher::LaunchUriAsync(winrt::Windows::Foundation::Uri{m_launchOnExit});
+          for (int i = 0; i < 500 && launch.Status() == winrt::Windows::Foundation::AsyncStatus::Started; i++)
+          {
+            CoreWindow::GetForCurrentThread().Dispatcher().ProcessEvents(CoreProcessEventsOption::ProcessAllIfPresent);
+            std::this_thread::sleep_for(std::chrono::milliseconds(10));
+          }
+          GvLog(launch.Status() == winrt::Windows::Foundation::AsyncStatus::Completed ? "exit: back to Game Vault" :
+                                                                                 "exit: Game Vault did not open in 5 s");
+        }
+        catch (...)
+        {
+          GvLog("exit: Game Vault could not be opened");
+        }
+        std::_Exit(0);
       }
 
       // Continue looping to open the frontend again
