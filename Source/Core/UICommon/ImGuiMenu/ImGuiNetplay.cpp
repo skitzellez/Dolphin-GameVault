@@ -63,6 +63,7 @@ NetPlayDrawResult result = NetPlayDrawResult::Continue;
 
 NetPlay::SyncIdentifier m_current_game_identifier;
 std::shared_ptr<const UICommon::GameFile> m_host_selected_game = nullptr;
+void GvNetplayPreselect(std::shared_ptr<const UICommon::GameFile> game) { m_host_selected_game = std::move(game); }
 bool m_traversal = false;
 char m_nick_buf[32];
 char m_host_buf[32];

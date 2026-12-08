@@ -1229,6 +1229,10 @@ FrontendResult ImGuiFrontend::RunUntilSelection()
   return RunMainLoop();
 }
 
+std::string g_gv_netplay_path;
+void (*g_gv_leave)() = nullptr;
+static bool s_gv_netplay = false;   // started for netplay by Game Vault: leaving netplay goes back there
+
 FrontendResult ImGuiFrontend::RunMainLoop()
 {
   FrontendResult selection;
@@ -1237,6 +1241,32 @@ FrontendResult ImGuiFrontend::RunMainLoop()
   {
     // Reset for if we're exiting a game into netplay again
     g_netplay_dialog->Reset();
+  }
+  else if (!g_gv_netplay_path.empty())
+  {
+    // Game Vault's Play Online: the game it came from is in the list (Dolphin's own list may not have its folder)
+    // and picked for Host Lobby; a joining player's copy is found by the same game ID
+    const std::string path = g_gv_netplay_path;
+    g_gv_netplay_path.clear();
+    s_gv_netplay = true;
+    std::shared_ptr<UICommon::GameFile> game;
+    for (auto& g : m_games)
+      if (g && g->GetFilePath() == path)
+        game = g;
+    if (!game)
+    {
+      game = std::make_shared<UICommon::GameFile>(path);
+      if (game->IsValid())
+        m_games.push_back(game);
+      else
+        game = nullptr;
+    }
+    if (game)
+      GvNetplayPreselect(game);
+    // a lobby code (no port forwarding), for this session: Dolphin's traversal server
+    Config::SetCurrent(Config::NETPLAY_TRAVERSAL_CHOICE, std::string("traversal"));
+    NOTICE_LOG_FMT(CORE, "Game Vault: netplay for {} ({})", path, game ? "found" : "not a game file");
+    g_netplay_dialog = std::make_shared<ImGuiNetPlay>(this, m_games, m_frame_scale);
   }
 
   // Main loop
@@ -1307,6 +1337,8 @@ FrontendResult ImGuiFrontend::RunMainLoop()
               g_netplay_client = nullptr;
               g_netplay_server = nullptr;
               g_netplay_dialog = nullptr;
+              if (s_gv_netplay && g_gv_leave)
+                g_gv_leave();   // came from Game Vault's Play Online: back there, not to Dolphin's list
             }
             else
             {

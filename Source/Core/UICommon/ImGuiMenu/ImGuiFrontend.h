@@ -152,6 +152,12 @@ private:
   std::string m_name;
 };
 
+// Game Vault 12-08: "Play Online" in Game Vault opens netplay at once, with the player's game added to the list and
+// picked for hosting (empty: the normal menu); leaving netplay then goes back to Game Vault through g_gv_leave
+extern std::string g_gv_netplay_path;
+extern void (*g_gv_leave)();
+void GvNetplayPreselect(std::shared_ptr<const UICommon::GameFile> game);
+
 class ImGuiFrontend
 {
 public:

@@ -254,6 +254,29 @@ static std::wstring GvSharedFolder()
   }
 }
 
+// Game Vault 12-08: Play Online's netplay screen closed (View): back to Game Vault, and this app ends
+static void GvLeaveNetplay()
+{
+  GvLog("netplay: left, back to Game Vault");
+  if (!UWP::m_launchOnExit.empty())
+  {
+    try
+    {
+      auto launch = winrt::Windows::System::Launcher::LaunchUriAsync(winrt::Windows::Foundation::Uri{UWP::m_launchOnExit});
+      for (int i = 0; i < 500 && launch.Status() == winrt::Windows::Foundation::AsyncStatus::Started; i++)
+      {
+        winrt::Windows::UI::Core::CoreWindow::GetForCurrentThread().Dispatcher().ProcessEvents(
+            winrt::Windows::UI::Core::CoreProcessEventsOption::ProcessAllIfPresent);
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+      }
+    }
+    catch (...)
+    {
+    }
+  }
+  std::_Exit(0);
+}
+
 static void GvLogCalls(CONTEXT ctx)
 {
   char text[512];
@@ -961,6 +984,11 @@ struct App : implements<App, IFrameworkViewSource, IFrameworkView>
         {
           gv_fsr_pct = _wtoi(arg.Value().c_str());
         }
+        else if (arg.Name() == winrt::hstring(L"netplay"))
+        {
+          // Game Vault 12-08: Play Online: Dolphin's netplay screen with this game, not the game alone
+          m_link_netplay = arg.Value() == L"1";
+        }
       }
     }
 
@@ -1000,6 +1028,7 @@ struct App : implements<App, IFrameworkViewSource, IFrameworkView>
   bool m_link_fsr = false;
   int m_link_fsr_pct = 0;
   bool m_link_pending = false;
+  bool m_link_netplay = false;
 
   void StartFromLink()
   {
@@ -1055,6 +1084,15 @@ struct App : implements<App, IFrameworkViewSource, IFrameworkView>
       }
       g_share_path = ShareKey(gamePath);
       File::SetSharedFileOpener(OpenGameVaultShare);
+    }
+    if (m_link_netplay)
+    {
+      // the menu (Run's loop, nothing booted) opens straight on netplay with this game; leaving it goes back
+      GvLog("link: Play Online (netplay) with \"" + gamePath + "\"");
+      ImGuiFrontend::g_gv_netplay_path = gamePath;
+      ImGuiFrontend::g_gv_leave = GvLeaveNetplay;
+      m_link_netplay = false;
+      return;
     }
     if (!gamePath.empty() && gamePath != "")
     {
