@@ -51,6 +51,7 @@
 #include "Common/Logging/LogManager.h"
 
 #include "Common/Config/Config.h"
+#include "Core/Config/MainSettings.h"
 #include "Core/Boot/Boot.h"
 #include "Core/Config/GraphicsSettings.h"
 #include "Core/BootManager.h"
@@ -937,6 +938,7 @@ struct App : implements<App, IFrameworkViewSource, IFrameworkView>
           args.as<Windows::ApplicationModel::Activation::ProtocolActivatedEventArgs>()};
       auto query = protocolActivatedEventArgs.Uri().QueryParsed();
 
+      m_link_wiilink = false;   // only a link that asks for it
       for (uint32_t i = 0; i < query.Size(); i++)
       {
         auto arg = query.GetAt(i);
@@ -984,6 +986,11 @@ struct App : implements<App, IFrameworkViewSource, IFrameworkView>
         {
           gv_fsr_pct = _wtoi(arg.Value().c_str());
         }
+        else if (arg.Name() == winrt::hstring(L"wiilink"))
+        {
+          // Game Vault 12-09: the Wii channel's Play Online: WiiConnect24 through WiiLink (wiilink24.com) this time
+          m_link_wiilink = arg.Value() == L"1";
+        }
         else if (arg.Name() == winrt::hstring(L"netplay"))
         {
           // Game Vault 12-08: Play Online: Dolphin's netplay screen with this game, not the game alone
@@ -1029,6 +1036,7 @@ struct App : implements<App, IFrameworkViewSource, IFrameworkView>
   int m_link_fsr_pct = 0;
   bool m_link_pending = false;
   bool m_link_netplay = false;
+  bool m_link_wiilink = false;
 
   void StartFromLink()
   {
@@ -1052,6 +1060,12 @@ struct App : implements<App, IFrameworkViewSource, IFrameworkView>
     UICommon::Init();
     GvHookLog();
     GvLog("step: settings loaded");
+    if (m_link_wiilink)
+    {
+      // the current layer only, like FSR: Dolphin's own "Enable WiiConnect24 via WiiLink" choice stays as it was
+      Config::SetCurrent(Config::MAIN_WII_WIILINK_ENABLE, true);
+      GvLog("link: WiiLink on (WiiConnect24 channels through wiilink24.com)");
+    }
     if (gv_fsr)
     {
       // the current layer only: never written to GFX.ini, so the player's own post-processing comes back

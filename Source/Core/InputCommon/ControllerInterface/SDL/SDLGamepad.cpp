@@ -7,6 +7,7 @@
 #include <span>
 #include <unordered_set>
 
+#include "Common/GvTestKeys.h"
 #include "Common/Logging/Log.h"
 #include "Common/ScopeGuard.h"
 
@@ -299,13 +300,38 @@ std::string Gamepad::Axis::GetName() const
   return std::string(s_sdl_axis_names[m_axis]) + (negative ? '-' : '+');
 }
 
+// Game Vault test hook (Common/GvTestKeys.h): its names are the Xbox pad's ("Button A", "Menu", "Bumper L"...),
+// so a test file works the same whether Dolphin reads the pad through Windows (WGInput) or SDL
+static bool GvTestPressedSdl(SDL_GamepadButton b, const std::string& own)
+{
+  if (!GvTest::Active())
+    return false;
+  if (GvTest::Pressed(own))
+    return true;
+  switch (b)
+  {
+  case SDL_GAMEPAD_BUTTON_SOUTH: return GvTest::Pressed("Button A");
+  case SDL_GAMEPAD_BUTTON_EAST: return GvTest::Pressed("Button B");
+  case SDL_GAMEPAD_BUTTON_WEST: return GvTest::Pressed("Button X");
+  case SDL_GAMEPAD_BUTTON_NORTH: return GvTest::Pressed("Button Y");
+  case SDL_GAMEPAD_BUTTON_START: return GvTest::Pressed("Menu");
+  case SDL_GAMEPAD_BUTTON_BACK: return GvTest::Pressed("View");
+  case SDL_GAMEPAD_BUTTON_LEFT_SHOULDER: return GvTest::Pressed("Bumper L");
+  case SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER: return GvTest::Pressed("Bumper R");
+  default: return false;
+  }
+}
+
 ControlState Gamepad::Button::GetState() const
 {
-  return SDL_GetGamepadButton(m_gc, m_binding.output.button);
+  return SDL_GetGamepadButton(m_gc, m_binding.output.button) ||
+         GvTestPressedSdl(m_binding.output.button, GetName());
 }
 
 ControlState Gamepad::Axis::GetState() const
 {
+  if (GvTest::Active() && GvTest::Pressed(GetName()))   // "Right Y-": that stick fully that way
+    return 1.0;
   return ControlState(SDL_GetGamepadAxis(m_gc, m_axis)) / m_range;
 }
 
