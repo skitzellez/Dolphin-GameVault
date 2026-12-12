@@ -879,6 +879,18 @@ void FramebufferManager::ClearEFB(const MathUtil::Rectangle<int>& rc, bool color
     color &= 0x00FFFFFF;
   }
 
+  // Game Vault: a clear with no framebuffer bound (seen once after ~20 min of Eternal Darkness, D3D12: null in
+  // DXFramebuffer::TransitionRenderTargets, 12-11) crashed Dolphin; the EFB is what a clear is for, so bind it
+  if (!g_gfx->GetCurrentFramebuffer())
+  {
+    static bool told = false;
+    if (!told)
+    {
+      told = true;
+      NOTICE_LOG_FMT(VIDEO, "Game Vault: EFB clear with no framebuffer bound: EFB bound first");
+    }
+    BindEFBFramebuffer();
+  }
   g_gfx->ClearRegion(target_rc, color_enable, alpha_enable, z_enable, color, z);
 
   // Scissor rect must be restored.

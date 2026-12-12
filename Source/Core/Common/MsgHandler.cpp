@@ -14,6 +14,8 @@
 #include <fmt/format.h>
 #endif
 
+#include <string_view>
+
 #include "Common/Common.h"
 #include "Common/CommonTypes.h"
 #include "Common/Logging/Log.h"
@@ -26,6 +28,14 @@ namespace
 // Default non library dependent panic alert
 bool DefaultMsgHandler(const char* caption, const char* text, bool yes_no, MsgType style)
 {
+  // Game Vault (Xbox): no message box can be answered, so a failed check's "Ignore and continue?" came back as no and
+  // Dolphin stopped itself on purpose (12-12: 007 Everything or Nothing, memory card folder region check). Logged
+  // and answered yes, as a player at a PC would to keep playing.
+  if (yes_no && text && std::string_view(text).find("Ignore and continue?") != std::string_view::npos)
+  {
+    NOTICE_LOG_FMT(COMMON, "Game Vault: check failed, continuing: {}", text);
+    return true;
+  }
 #ifdef _WIN32
   int window_style = MB_ICONINFORMATION;
   if (style == MsgType::Question)
