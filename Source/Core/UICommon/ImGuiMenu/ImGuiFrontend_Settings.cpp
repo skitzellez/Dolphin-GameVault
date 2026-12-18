@@ -26,6 +26,7 @@
 #include "Common/StringUtil.h"
 
 // Core
+#include "Common/Logging/Log.h"
 #include "Core/AchievementManager.h"
 #include "Core/Boot/Boot.h"
 #include "Core/CommonTitles.h"
@@ -2464,6 +2465,8 @@ void CreateAchievementsTab(UIState* state)
   static char password[256] = "";
   static bool show_password = false;
   static std::string login_error;
+  static std::chrono::steady_clock::time_point login_started{};  // Game Vault: sign-in waiting for the site
+  static bool login_done_in_game = false;
 
   const bool is_running = Core::GetState(Core::System::GetInstance()) != Core::State::Uninitialized;
   const bool logged_in = !Config::Get(Config::RA_API_TOKEN).empty();
@@ -2472,6 +2475,8 @@ void CreateAchievementsTab(UIState* state)
   {
     Config::SetBaseOrCurrent(Config::RA_ENABLED, integration_enabled);
     Config::Save();
+    if (integration_enabled)
+      AchievementManager::GetInstance().Init(nullptr);  // Game Vault: needed to sign in from this menu
   }
   if (ImGui::IsItemHovered())
   {
@@ -2501,6 +2506,8 @@ void CreateAchievementsTab(UIState* state)
         ImGui::SetKeyboardFocusHere(-1);
       }
 
+      ImGui::TextDisabled("%s", GvT("Your RetroAchievements.org user name, not your email"));
+
       ImGui::Spacing();
 
       ImGui::Text(GvT("Password"));
@@ -2520,66 +2527,39 @@ void CreateAchievementsTab(UIState* state)
         ImGui::SetKeyboardFocusHere(-1);
       }
 
-      ImGui::BeginDisabled(is_running);
-      if (ImGui::Button(GvT("Log In")))
+      // Game Vault 12-17: Log In was greyed out while a game ran, and games from Game Vault always run when this
+      // menu shows, so nobody could sign in. Signing in is safe in a game; the achievements start next time.
+      const bool waiting = login_started != std::chrono::steady_clock::time_point{};
+      ImGui::BeginDisabled(waiting);
+      if (ImGui::Button(GvT(waiting ? "Signing In..." : "Log In")))
       {
-#ifdef _WIN32
-        OutputDebugStringA(
-            ("RetroAchievements: Login attempt for user: " + std::string(username) + "\n").c_str());
-#endif
-
         if (std::string(username).empty())
         {
-          login_error = "Username cannot be empty";
-#ifdef _WIN32
-          OutputDebugStringA(("RetroAchievements Login Error: " + login_error + "\n").c_str());
-#endif
+          login_error = "Enter your user name first";
         }
         else if (std::string(password).empty())
         {
-          login_error = "Password cannot be empty";
-#ifdef _WIN32
-          OutputDebugStringA(("RetroAchievements Login Error: " + login_error + "\n").c_str());
-#endif
+          login_error = "Enter your password first";
         }
         else
         {
           Config::SetBaseOrCurrent(Config::RA_USERNAME, username);
-
-          try
-          {
-            std::string before_token = Config::Get(Config::RA_API_TOKEN);
-
-            AchievementManager::GetInstance().Login(std::string(password));
-
-            std::string after_token = Config::Get(Config::RA_API_TOKEN);
-
-            if (after_token == before_token && after_token.empty())
-            {
-              login_error = "Authentication failed. Please check your credentials.";
-#ifdef _WIN32
-              OutputDebugStringA(("RetroAchievements Login Error: " + login_error + "\n").c_str());
-#endif
-            }
-            else
-            {
-              login_error.clear();
-#ifdef _WIN32
-              OutputDebugStringA("RetroAchievements: Login successful\n");
-#endif
-            }
-          }
-          catch (const std::exception& e)
-          {
-            login_error = std::string("Exception during login: ") + e.what();
-#ifdef _WIN32
-            OutputDebugStringA(("RetroAchievements Login Error: " + login_error + "\n").c_str());
-#endif
-          }
+          AchievementManager::GetInstance().Init(nullptr);  // no-op when already started
+          AchievementManager::GetInstance().Login(std::string(password));  // answers later (site)
+          login_error.clear();
+          login_started = std::chrono::steady_clock::now();
+          login_done_in_game = is_running;
+          NOTICE_LOG_FMT(ACHIEVEMENTS, "Game Vault: sign-in sent for {}", username);
         }
         memset(password, 0, sizeof(password));
       }
       ImGui::EndDisabled();
+      if (waiting && std::chrono::steady_clock::now() - login_started > std::chrono::seconds(20))
+      {
+        login_started = {};
+        login_error = "Sign-in failed. Check your user name, password and internet connection";
+        WARN_LOG_FMT(ACHIEVEMENTS, "Game Vault: sign-in got no token in 20 s");
+      }
 
       if (!login_error.empty())
       {
@@ -2590,6 +2570,10 @@ void CreateAchievementsTab(UIState* state)
     }
     else
     {
+      login_started = {};
+      if (login_done_in_game && is_running)
+        ImGui::TextColored(ImVec4(0.4f, 0.9f, 0.4f, 1.0f), "%s",
+                           GvT("Signed in. Achievements start the next time you open a game"));
       auto& instance = AchievementManager::GetInstance();
       const auto* user_info = rc_client_get_user_info(instance.GetClient());
 

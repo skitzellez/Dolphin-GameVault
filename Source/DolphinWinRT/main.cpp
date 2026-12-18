@@ -56,6 +56,10 @@
 #include "Core/Config/GraphicsSettings.h"
 #include "Core/BootManager.h"
 #include "Core/Core.h"
+#ifdef USE_RETRO_ACHIEVEMENTS
+#include "Core/AchievementManager.h"
+#include "Core/Config/AchievementSettings.h"
+#endif
 #include "Core/HW/ProcessorInterface.h"
 #include "Core/Host.h"
 #include "Core/HotkeyManager.h"
@@ -1085,6 +1089,15 @@ struct App : implements<App, IFrameworkViewSource, IFrameworkView>
     }
     UICommon::InitControllers({});
     GvLog("step: controllers ready");
+#ifdef USE_RETRO_ACHIEVEMENTS
+    // Game Vault 12-17 (Retro-Riot): only the game list screen started RetroAchievements, so games opened from
+    // Game Vault never earned any (and a sign-in had nothing to talk to). Start it here too, before the game boots.
+    AchievementManager::GetInstance().Init(winrt::get_abi(CoreWindow::GetForCurrentThread()));
+    GvLog(Config::Get(Config::RA_ENABLED) ?
+              (Config::Get(Config::RA_API_TOKEN).empty() ? "step: achievements on, not signed in" :
+                                                           "step: achievements on, signed in") :
+              "step: achievements off");
+#endif
 
     std::string gamePath = filePath.str();
     if (!gamePath.empty())   // the file through the share token or the Storage API, when plain calls fail
