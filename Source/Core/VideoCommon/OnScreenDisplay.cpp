@@ -5,6 +5,9 @@
 
 #include <algorithm>
 #include <atomic>
+#include <chrono>
+#include <filesystem>
+#include <fstream>
 #include <map>
 #include <mutex>
 #include <string>
@@ -15,8 +18,10 @@
 
 #include "UICommon/ImGuiMenu/ImGuiFrontend.h"
 #include "UICommon/ImGuiMenu/ImGuiNetplay.h"
+#include "UICommon/ImGuiMenu/WinRTKeyboard.h"
 
 #include "Common/CommonTypes.h"
+#include "Common/Logging/Log.h"
 #include "Common/Config/Config.h"
 #include "Common/Timer.h"
 
@@ -255,6 +260,60 @@ static ImGuiTabItemFlags GvTabFlags(const char* tab)
 
 void DrawInGameMenu()
 {
+  // Game Vault: letters from the on-screen keyboard (or a USB keyboard) reach ImGui only through
+  // UWP::g_char_buffer, which only the game list screen emptied. Games started from Game Vault never
+  // show that screen, so text boxes in this menu (RetroAchievements login, DSU address) stayed empty.
+  // test hook: LocalState\gvtest_type.txt (Device Portal) is typed into the open menu through the same
+  // buffer the keyboard fills (main.cpp OnCharacterReceived), then deleted; "\b" in it = one backspace
+  static auto s_type_poll = std::chrono::steady_clock::now();
+  if (s_show_menu && std::chrono::steady_clock::now() - s_type_poll > std::chrono::milliseconds(500))
+  {
+    s_type_poll = std::chrono::steady_clock::now();
+    const std::string path = UWP::GetLocalFolder() + "\\gvtest_type.txt";
+    std::error_code ec;
+    if (std::filesystem::exists(path, ec))
+    {
+      std::string text;
+      {
+        std::ifstream f(path, std::ios::binary);
+        text.assign(std::istreambuf_iterator<char>(f), std::istreambuf_iterator<char>());
+      }
+      std::filesystem::remove(path, ec);
+      for (size_t i = 0; i < text.size(); i++)
+      {
+        if (text[i] == '\\' && i + 1 < text.size() && text[i + 1] == 'b')
+          UWP::HandleCharacter('\b'), i++;
+        else if (text[i] != '\r' && text[i] != '\n')
+          UWP::HandleCharacter(static_cast<unsigned char>(text[i]));
+      }
+      NOTICE_LOG_FMT(CORE, "Game Vault test: typed {} characters into the menu", text.size());
+    }
+  }
+
+  {
+    std::unique_lock lk(UWP::g_buffer_mutex);
+    if (s_show_menu)
+    {
+      ImGuiIO& io = ImGui::GetIO();
+      for (uint32_t c : UWP::g_char_buffer)
+      {
+        if (c == '\b')
+        {
+          io.AddKeyEvent(ImGuiKey_Backspace, true);
+          io.AddKeyEvent(ImGuiKey_Backspace, false);
+        }
+        else
+        {
+          io.AddInputCharacter(c);
+        }
+      }
+    }
+    // letters typed in a game while the menu is closed are not kept for later; on the game list
+    // screen the buffer is left alone for its own search box
+    if (s_show_menu || !Core::IsUninitialized(Core::System::GetInstance()))
+      UWP::g_char_buffer.clear();
+  }
+
   if (!s_show_menu)
     return;
 
