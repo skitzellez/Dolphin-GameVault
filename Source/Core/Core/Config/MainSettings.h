@@ -93,6 +93,9 @@ extern const Info<ExpansionInterface::EXIDeviceType> MAIN_SLOT_A;
 extern const Info<ExpansionInterface::EXIDeviceType> MAIN_SLOT_B;
 // Game Vault: the two memory card folders change places when the next game starts
 extern const Info<bool> MAIN_GV_SWAP_MEMORY_CARDS;
+// Game Vault: next start, the saves move to the second card and it stays out for that one start (an empty card for a
+// new save, e.g. a second Animal Crossing town)
+extern const Info<bool> MAIN_GV_NEW_SAVE_ON_SECOND_CARD;
 extern const Info<ExpansionInterface::EXIDeviceType> MAIN_SERIAL_PORT_1;
 extern const Info<ExpansionInterface::EXIDeviceType> MAIN_SERIAL_PORT_2;
 const Info<ExpansionInterface::EXIDeviceType>& GetInfoForEXIDevice(ExpansionInterface::Slot slot);

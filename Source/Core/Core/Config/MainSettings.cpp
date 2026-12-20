@@ -128,6 +128,7 @@ const Info<ExpansionInterface::EXIDeviceType> MAIN_SLOT_A{
 const Info<ExpansionInterface::EXIDeviceType> MAIN_SLOT_B{{System::Main, "Core", "SlotB"},
                                                           ExpansionInterface::EXIDeviceType::None};
 const Info<bool> MAIN_GV_SWAP_MEMORY_CARDS{{System::Main, "Core", "GVSwapMemoryCards"}, false};
+const Info<bool> MAIN_GV_NEW_SAVE_ON_SECOND_CARD{{System::Main, "Core", "GVNewSaveOnSecondCard"}, false};
 const Info<ExpansionInterface::EXIDeviceType> MAIN_SERIAL_PORT_1{
     {System::Main, "Core", "SerialPort1"}, ExpansionInterface::EXIDeviceType::None};
 const Info<ExpansionInterface::EXIDeviceType> MAIN_SERIAL_PORT_2{

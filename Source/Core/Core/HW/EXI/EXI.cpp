@@ -38,6 +38,9 @@ ExpansionInterfaceManager::ExpansionInterfaceManager(Core::System& system) : m_s
 
 ExpansionInterfaceManager::~ExpansionInterfaceManager() = default;
 
+// Game Vault: Slot B stays empty for this one start ("Start a New Save on the Second Card")
+static bool s_gv_hold_slot_b = false;
+
 void ExpansionInterfaceManager::AddMemoryCard(Slot slot)
 {
   EXIDeviceType memorycard_device;
@@ -66,6 +69,8 @@ void ExpansionInterfaceManager::AddMemoryCard(Slot slot)
   else
   {
     memorycard_device = Config::Get(Config::GetInfoForEXIDevice(slot));
+    if (slot == Slot::B && s_gv_hold_slot_b)
+      memorycard_device = EXIDeviceType::None;
   }
 
   m_channels[SlotToEXIChannel(slot)]->AddDevice(memorycard_device, SlotToEXIDevice(slot));
@@ -109,13 +114,8 @@ u8 SlotToEXIDevice(Slot slot)
 
 // Game Vault: "Card A" and "Card B" of every region change places (asked for in the menu, done here before the cards
 // are read). Only renames, and each step is undone if the next one fails, so no save can be lost.
-static void GvSwapMemoryCards()
+static void GvSwapMemoryCardFolders()
 {
-  if (!Config::Get(Config::MAIN_GV_SWAP_MEMORY_CARDS) || NetPlay::IsNetPlayRunning())
-    return;
-  Config::SetBase(Config::MAIN_GV_SWAP_MEMORY_CARDS, false);
-  Config::Save();
-
   for (const char* region : {USA_DIR, EUR_DIR, JAP_DIR})
   {
     const std::string dir = File::GetUserPath(D_GCUSER_IDX) + region + DIR_SEP;
@@ -142,9 +142,29 @@ static void GvSwapMemoryCards()
   }
 }
 
+// What the menu asked for, done before the cards are read
+static void GvPrepareMemoryCards()
+{
+  s_gv_hold_slot_b = false;
+  if (NetPlay::IsNetPlayRunning())
+    return;
+  const bool new_save = Config::Get(Config::MAIN_GV_NEW_SAVE_ON_SECOND_CARD);
+  const bool swap = Config::Get(Config::MAIN_GV_SWAP_MEMORY_CARDS);
+  if (!new_save && !swap)
+    return;
+  Config::SetBase(Config::MAIN_GV_NEW_SAVE_ON_SECOND_CARD, false);
+  Config::SetBase(Config::MAIN_GV_SWAP_MEMORY_CARDS, false);
+  Config::Save();
+  GvSwapMemoryCardFolders();
+  // the game sees one empty card: with the old saves on a card in Slot B, some games (Animal Crossing) open those
+  s_gv_hold_slot_b = new_save;
+  if (new_save)
+    NOTICE_LOG_FMT(CORE, "Game Vault: new save on the second card: Slot B stays out for this start");
+}
+
 void ExpansionInterfaceManager::Init(const Sram* override_sram)
 {
-  GvSwapMemoryCards();
+  GvPrepareMemoryCards();
 
   auto& sram = m_system.GetSRAM();
   if (override_sram)

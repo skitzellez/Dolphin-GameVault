@@ -1445,7 +1445,10 @@ static void CreateSecondMemoryCardOption()
     Config::SetBaseOrCurrent(Config::MAIN_SLOT_B, second_card ? EXIDeviceType::MemoryCardFolder :
                                                                 EXIDeviceType::None);
     if (!second_card)
+    {
       Config::SetBaseOrCurrent(Config::MAIN_GV_SWAP_MEMORY_CARDS, false);
+      Config::SetBaseOrCurrent(Config::MAIN_GV_NEW_SAVE_ON_SECOND_CARD, false);
+    }
     Config::Save();
 
     // On: put in right away. Off: stays in until the game closes, so a save is never cut off.
@@ -1461,11 +1464,22 @@ static void CreateSecondMemoryCardOption()
   ImGui::EndDisabled();
   ImGui::TextWrapped("%s", GvT("Gives GameCube games a second memory card with its own saves. Turned on, it works right away. Turned off, it is removed the next time a game starts, and its saves are kept."));
 
+  bool new_save = Config::Get(Config::MAIN_GV_NEW_SAVE_ON_SECOND_CARD);
   bool swap = Config::Get(Config::MAIN_GV_SWAP_MEMORY_CARDS);
   ImGui::BeginDisabled(online || !second_card);
+  if (ImGui::Checkbox(GvT("Start a New Save on the Second Card"), &new_save))
+  {
+    Config::SetBaseOrCurrent(Config::MAIN_GV_NEW_SAVE_ON_SECOND_CARD, new_save);
+    if (new_save)
+      Config::SetBaseOrCurrent(Config::MAIN_GV_SWAP_MEMORY_CARDS, false);
+    Config::Save();
+  }
+  ImGui::TextWrapped("%s", GvT("Quit and start the game again: your saves move to the second card and the game finds an empty card, so you can start over, like a second town in Animal Crossing. From the start after that, both cards are in."));
   if (ImGui::Checkbox(GvT("Swap Memory Cards at Next Start"), &swap))
   {
     Config::SetBaseOrCurrent(Config::MAIN_GV_SWAP_MEMORY_CARDS, swap);
+    if (swap)
+      Config::SetBaseOrCurrent(Config::MAIN_GV_NEW_SAVE_ON_SECOND_CARD, false);
     Config::Save();
   }
   ImGui::EndDisabled();

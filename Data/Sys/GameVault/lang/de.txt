@@ -205,6 +205,8 @@ Add Server	Server Hinzufügen
 Remove Selected	Auswahl Entfernen
 Second Memory Card (Slot B)	Zweite Speicherkarte (Slot B)
 Gives GameCube games a second memory card with its own saves. Turned on, it works right away. Turned off, it is removed the next time a game starts, and its saves are kept.	Gibt GameCube-Spielen eine zweite Speicherkarte mit eigenen Spielständen. Eingeschaltet funktioniert sie sofort. Ausgeschaltet wird sie beim nächsten Spielstart entfernt, die Spielstände bleiben erhalten.
+Start a New Save on the Second Card	Neuen Spielstand auf der zweiten Karte beginnen
+Quit and start the game again: your saves move to the second card and the game finds an empty card, so you can start over, like a second town in Animal Crossing. From the start after that, both cards are in.	Beende das Spiel und starte es neu: Deine Spielstände wandern auf die zweite Karte und das Spiel findet eine leere Karte, so kannst du neu beginnen, etwa ein zweites Dorf in Animal Crossing. Ab dem Start danach stecken beide Karten.
 Swap Memory Cards at Next Start	Speicherkarten beim nächsten Start tauschen
 The cards in Slot A and Slot B change places the next time a game starts. No saves are lost. Use it to start a new save on the second card in games that only use Slot A.	Die Karten in Slot A und Slot B tauschen beim nächsten Spielstart die Plätze. Es gehen keine Spielstände verloren. Damit lässt sich ein neuer Spielstand auf der zweiten Karte beginnen, wenn ein Spiel nur Slot A nutzt.
 Memory Cards	Speicherkarten
