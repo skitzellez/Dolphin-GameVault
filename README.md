@@ -122,6 +122,8 @@ Game Vault changes by **[Skitzelles](https://github.com/skitzellez)**.
 
 AI Enhance uses **[Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN)** by Xintao Wang and contributors (BSD 3-Clause), with the model trained further by Skitzelles.
 
+The second memory card was tested by **AlmightyTentacle**. Thank you!
+
 ---
 
 <details>
