@@ -53,17 +53,18 @@ static std::string T(const char* text, const A&... a)
 
 // the self-test's lines (Engine.cpp): GvT("Graphics") GvT("AI Model") GvT("Speed") GvT("Compression") GvT("Storage")
 
-// Tested on Xbox Series X only so far: elsewhere the tab shows for a player who used it already (the testers), so that
-// it can be turned off and its textures deleted
+// Tested on Xbox Series X and Series S: on an Xbox One the tab shows only for a player who used it already (the
+// testers), so that it can be turned off and its textures deleted
 bool TabOffered()
 {
-  static const bool series_x = [] {
+  static const bool series = [] {
     GAMING_DEVICE_MODEL_INFORMATION info = {};
     return SUCCEEDED(GetGamingDeviceModelInformation(&info)) &&
            (info.deviceId == GAMING_DEVICE_DEVICE_ID_XBOX_SERIES_X ||
-            info.deviceId == GAMING_DEVICE_DEVICE_ID_XBOX_SERIES_X_DEVKIT);
+            info.deviceId == GAMING_DEVICE_DEVICE_ID_XBOX_SERIES_X_DEVKIT ||
+            info.deviceId == GAMING_DEVICE_DEVICE_ID_XBOX_SERIES_S);
   }();
-  if (kTestBuild || series_x)
+  if (kTestBuild || series)
     return true;
   const Status st = GetStatus();
   return st.on || st.ready;
@@ -78,6 +79,13 @@ void DrawTab()
     ImGui::TextWrapped("%s", GvT("AI Enhance works with GameCube and Wii discs."));
     return;
   }
+  // a new feature, off by default: the player turns it on knowing that
+  ImGui::TextColored(kAmber, "%s", GvT("New Feature: Use at Your Own Risk"));
+  ImGui::PushStyleColor(ImGuiCol_Text, kDim);
+  ImGui::TextWrapped("%s", GvT("AI Enhance is still being tested. It may slow down or close some games. You can turn "
+                               "it off here at any time."));
+  ImGui::PopStyleColor();
+  ImGui::Spacing();
   bool on = st.on;
   if (ImGui::Checkbox(GvT("Enhance This Game"), &on))
     SetOn(on);

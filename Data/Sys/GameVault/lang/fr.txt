@@ -26,6 +26,8 @@ Speed	Vitesse
 Compression	Compression
 Storage	Stockage
 AI Enhance works with GameCube and Wii discs.	L'Amélioration IA fonctionne avec les disques GameCube et Wii.
+New Feature: Use at Your Own Risk	Nouvelle Fonction : à Vos Risques et Périls
+AI Enhance is still being tested. It may slow down or close some games. You can turn it off here at any time.	AI Enhance est encore en test. Il peut ralentir ou fermer certains jeux. Vous pouvez le désactiver ici à tout moment.
 Enhance This Game	Améliorer ce Jeu
 An AI on your console redraws this game's textures four times larger. Play as usual: new textures are enhanced the next time the game starts.	Une IA sur votre console redessine les textures de ce jeu en quatre fois plus grand. Jouez normalement : les nouvelles textures sont améliorées au prochain démarrage du jeu.
 Enhanced Textures: {} ({} MB)	Textures Améliorées : {} ({} Mo)
