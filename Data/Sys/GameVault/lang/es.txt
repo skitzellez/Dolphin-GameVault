@@ -205,6 +205,8 @@ Add Server	Añadir Servidor
 Remove Selected	Quitar Seleccionado
 Second Memory Card (Slot B)	Segunda tarjeta de memoria (ranura B)
 Gives GameCube games a second memory card with its own saves. Turned on, it works right away. Turned off, it is removed the next time a game starts, and its saves are kept.	Da a los juegos de GameCube una segunda tarjeta de memoria con sus propias partidas. Al activarla, funciona al momento. Al desactivarla, se quita la próxima vez que inicies un juego, y sus partidas se conservan.
+Swap Memory Cards at Next Start	Intercambiar las tarjetas de memoria en el próximo inicio
+The cards in Slot A and Slot B change places the next time a game starts. No saves are lost. Use it to start a new save on the second card in games that only use Slot A.	Las tarjetas de las ranuras A y B cambian de lugar la próxima vez que inicies un juego. No se pierde ninguna partida. Úsalo para empezar una partida nueva en la segunda tarjeta en juegos que solo usan la ranura A.
 Memory Cards	Tarjetas de memoria
 IPL Settings	Ajustes del IPL
 Skip Main Menu	Omitir menú principal

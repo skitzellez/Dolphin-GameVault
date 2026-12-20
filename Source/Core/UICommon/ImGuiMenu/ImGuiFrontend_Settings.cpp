@@ -1444,6 +1444,8 @@ static void CreateSecondMemoryCardOption()
   {
     Config::SetBaseOrCurrent(Config::MAIN_SLOT_B, second_card ? EXIDeviceType::MemoryCardFolder :
                                                                 EXIDeviceType::None);
+    if (!second_card)
+      Config::SetBaseOrCurrent(Config::MAIN_GV_SWAP_MEMORY_CARDS, false);
     Config::Save();
 
     // On: put in right away. Off: stays in until the game closes, so a save is never cut off.
@@ -1458,6 +1460,16 @@ static void CreateSecondMemoryCardOption()
   }
   ImGui::EndDisabled();
   ImGui::TextWrapped("%s", GvT("Gives GameCube games a second memory card with its own saves. Turned on, it works right away. Turned off, it is removed the next time a game starts, and its saves are kept."));
+
+  bool swap = Config::Get(Config::MAIN_GV_SWAP_MEMORY_CARDS);
+  ImGui::BeginDisabled(online || !second_card);
+  if (ImGui::Checkbox(GvT("Swap Memory Cards at Next Start"), &swap))
+  {
+    Config::SetBaseOrCurrent(Config::MAIN_GV_SWAP_MEMORY_CARDS, swap);
+    Config::Save();
+  }
+  ImGui::EndDisabled();
+  ImGui::TextWrapped("%s", GvT("The cards in Slot A and Slot B change places the next time a game starts. No saves are lost. Use it to start a new save on the second card in games that only use Slot A."));
 }
 
 void CreateGameCubeTab(UIState* state)

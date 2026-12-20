@@ -205,6 +205,8 @@ Add Server	Aggiungi Server
 Remove Selected	Rimuovi Selezionato
 Second Memory Card (Slot B)	Seconda scheda di memoria (slot B)
 Gives GameCube games a second memory card with its own saves. Turned on, it works right away. Turned off, it is removed the next time a game starts, and its saves are kept.	Dà ai giochi GameCube una seconda scheda di memoria con i propri salvataggi. Attivata, funziona subito. Disattivata, viene rimossa al prossimo avvio di un gioco e i salvataggi restano.
+Swap Memory Cards at Next Start	Scambia le schede di memoria al prossimo avvio
+The cards in Slot A and Slot B change places the next time a game starts. No saves are lost. Use it to start a new save on the second card in games that only use Slot A.	Le schede negli slot A e B si scambiano di posto al prossimo avvio di un gioco. Nessun salvataggio va perso. Usalo per iniziare un nuovo salvataggio sulla seconda scheda nei giochi che usano solo lo slot A.
 Memory Cards	Schede di memoria
 IPL Settings	Impostazioni IPL
 Skip Main Menu	Salta menù principale

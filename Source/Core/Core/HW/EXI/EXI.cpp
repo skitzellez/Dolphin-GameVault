@@ -7,8 +7,12 @@
 #include <memory>
 
 #include "Common/ChunkFile.h"
+#include "Common/CommonPaths.h"
 #include "Common/CommonTypes.h"
+#include "Common/Config/Config.h"
+#include "Common/FileUtil.h"
 #include "Common/IOFile.h"
+#include "Common/Logging/Log.h"
 
 #include "Core/Config/MainSettings.h"
 #include "Core/ConfigManager.h"
@@ -21,6 +25,7 @@
 #include "Core/HW/Sram.h"
 #include "Core/HW/SystemTimers.h"
 #include "Core/Movie.h"
+#include "Core/NetPlayProto.h"
 #include "Core/System.h"
 
 #include "DiscIO/Enums.h"
@@ -102,8 +107,45 @@ u8 SlotToEXIDevice(Slot slot)
   }
 }
 
+// Game Vault: "Card A" and "Card B" of every region change places (asked for in the menu, done here before the cards
+// are read). Only renames, and each step is undone if the next one fails, so no save can be lost.
+static void GvSwapMemoryCards()
+{
+  if (!Config::Get(Config::MAIN_GV_SWAP_MEMORY_CARDS) || NetPlay::IsNetPlayRunning())
+    return;
+  Config::SetBase(Config::MAIN_GV_SWAP_MEMORY_CARDS, false);
+  Config::Save();
+
+  for (const char* region : {USA_DIR, EUR_DIR, JAP_DIR})
+  {
+    const std::string dir = File::GetUserPath(D_GCUSER_IDX) + region + DIR_SEP;
+    const std::string a = dir + "Card A", b = dir + "Card B", temp = dir + "Card A moving";
+    if (File::Exists(temp) && !File::Exists(a))  // cut off in the middle last time
+      File::Rename(temp, a);
+    if (File::Exists(temp) || (!File::Exists(a) && !File::Exists(b)))
+      continue;
+    File::CreateFullPath(a + DIR_SEP);
+    File::CreateFullPath(b + DIR_SEP);
+    bool ok = File::Rename(a, temp);
+    if (ok && !File::Rename(b, a))
+    {
+      File::Rename(temp, a);
+      ok = false;
+    }
+    if (ok && !File::Rename(temp, b))
+    {
+      File::Rename(a, b);
+      File::Rename(temp, a);
+      ok = false;
+    }
+    NOTICE_LOG_FMT(CORE, "Game Vault: memory cards swapped ({}): {}", region, ok ? "yes" : "NO");
+  }
+}
+
 void ExpansionInterfaceManager::Init(const Sram* override_sram)
 {
+  GvSwapMemoryCards();
+
   auto& sram = m_system.GetSRAM();
   if (override_sram)
   {
