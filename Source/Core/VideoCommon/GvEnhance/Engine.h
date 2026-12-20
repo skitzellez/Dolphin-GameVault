@@ -93,7 +93,9 @@ struct Check
   bool passed = false;
 };
 // The self-test: the graphics chip, the model's answer against known values, speed, compression, storage
-std::vector<Check> SelfTest(const Host& host, const std::string& folder, Progress* progress);
+// place: the storage's name for the report; need_free: less than this and nothing could be enhanced.
+std::vector<Check> SelfTest(const Host& host, const std::string& folder, const std::string& place, u64 need_free,
+                            Progress* progress);
 
 // RGBA -> a whole .dds file: DXT1 when nothing is see-through, else DXT5
 void EncodeDds(const std::vector<u8>& rgba, u32 w, u32 h, bool mips, std::vector<u8>* out);

@@ -474,7 +474,8 @@ std::vector<u8> TestPicture()
   return v;
 }
 
-std::vector<Check> SelfTest(const Host& host, const std::string& folder, Progress* progress)
+std::vector<Check> SelfTest(const Host& host, const std::string& folder, const std::string& place, u64 need_free,
+                            Progress* progress)
 {
   std::vector<Check> out;
   const auto add = [&](const char* name, bool ok, std::string detail) {
@@ -559,9 +560,9 @@ std::vector<Check> SelfTest(const Host& host, const std::string& folder, Progres
     const u64 free_bytes = host.free_space(folder);
     const bool written = host.write(file, big.data(), big.size()) && host.exists(file);
     host.remove(file);
-    add("Storage", written && !host.exists(file) && free_bytes > (u64(1) << 30),
-        Text("%s, %.1f GB free", written ? "can be written" : "could NOT be written",
-             double(free_bytes) / 1073741824.0));
+    add("Storage", written && !host.exists(file) && free_bytes > need_free,
+        Text("%s: %s, %.1f GB free, %.1f needed", place.c_str(), written ? "can be written" : "could NOT be written",
+             double(free_bytes) / 1073741824.0, double(need_free) / 1073741824.0));
   }
   return out;
 }

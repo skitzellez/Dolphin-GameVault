@@ -3,7 +3,9 @@
 //
 // Game Vault's AI Enhance in Dolphin: a game's textures are saved while it runs, and the next time it starts the new
 // ones are made four times larger by an AI model on the console itself (Engine.h). Off until the player turns it on
-// for a game. Everything is in <user>/GvEnhance, apart from the player's own texture packs, which always win:
+// for a game. The textures are on a drive with a Game Vault folder ("X:\Game Vault\ai enhance\GameCube, Wii"), so that
+// they fit and move with the drive, or on the Dev storage, or in <user>/GvEnhance, whichever has room (Feature.cpp,
+// ChoosePlace). The player's own texture packs always win:
 //   New/<game ID>/   saved, not enhanced yet        Pack/<game ID>/  enhanced, used by the game
 //   settings.ini     the games it is on for, and which tests already ran
 #pragma once
@@ -26,6 +28,13 @@ constexpr const char* kVersion = "1";  // of the model and the corrections; also
 void SetHost(std::function<void(const std::string&)> log, std::function<u32()> memory_mb);
 void Log(const std::string& line);
 
+enum class Place
+{
+  App,  // the 30 GB all of the apps share
+  Dev,  // the Dev storage, where apps are installed
+  Drive,
+};
+
 // ---- before a game starts (main thread)
 void BeginGame(const std::string& id, const std::string& title);  // reads whether it is on for this game
 bool WorkWaiting();                                               // new textures, or a self-test to run
@@ -33,7 +42,8 @@ void StartWork();                                                 // on its own 
 void SkipWork();
 struct Work
 {
-  bool running = false, testing = false;
+  bool running = false, testing = false, moving = false;
+  bool no_room = false;  // the storage is too full to enhance (more)
   u32 total = 0, done = 0;
   float fraction = 0;
   double seconds = 0;
@@ -56,6 +66,7 @@ void ShowOriginal(bool);  // any thread
 bool TakeRefresh();       // video thread: true once after a switch (the texture cache must start over)
 std::string PackFolder();
 bool Prefetch();   // small enough to load all of it at the start
+void CountPink();  // a frame without its picture (TextureCacheBase.cpp): the report says how many
 void CountUsed();  // an enhanced texture was put on screen
 
 // video thread: is this new texture one to save? Then Capture() with its pixels (copied; saved on another thread)
@@ -73,6 +84,9 @@ struct Status
   bool has_game = false;
   u32 ready = 0, waiting = 0;
   u64 pack_bytes = 0;
+  bool no_room = false;
+  Place place = Place::App;
+  char letter = 0;  // of the drive
   std::string last_compare;  // "" = not compared yet
   bool last_compare_ok = false;
 };

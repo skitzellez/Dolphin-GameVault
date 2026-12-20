@@ -325,7 +325,7 @@ void CheckForConfigChanges()
   if (gv_refresh)
   {
     HiresTexture::GvPackChanged();
-    g_texture_cache->Invalidate();
+    g_texture_cache->InvalidateDecoded();
   }
 
   // EFB tile cache doesn't need to notify the backend.

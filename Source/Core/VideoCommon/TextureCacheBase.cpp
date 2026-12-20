@@ -146,6 +146,18 @@ void TextureCacheBase::Invalidate()
   m_texture_pool.clear();
 }
 
+void TextureCacheBase::InvalidateDecoded()
+{
+  TMEM::InvalidateAll();
+  for (auto& bind : m_bound_textures)
+  {
+    if (bind && !bind->IsCopy())
+      bind.reset();
+  }
+  for (auto iter = m_textures_by_address.begin(); iter != m_textures_by_address.end();)
+    iter = iter->second->IsCopy() ? std::next(iter) : InvalidateTexture(iter);
+}
+
 void TextureCacheBase::OnConfigChanged(const VideoConfig& config)
 {
   if (config.bHiresTextures != m_backup_config.hires_textures ||
@@ -161,7 +173,6 @@ void TextureCacheBase::OnConfigChanged(const VideoConfig& config)
   if (config.iSafeTextureCache_ColorSamples != m_backup_config.color_samples ||
       config.bTexFmtOverlayEnable != m_backup_config.texfmt_overlay ||
       config.bTexFmtOverlayCenter != m_backup_config.texfmt_overlay_center ||
-      config.bHiresTextures != m_backup_config.hires_textures ||
       config.bEnableGPUTextureDecoding != m_backup_config.gpu_texture_decoding ||
       config.bDisableCopyToVRAM != m_backup_config.disable_vram_copies ||
       config.bArbitraryMipmapDetection != m_backup_config.arbitrary_mipmap_detection ||
@@ -170,6 +181,10 @@ void TextureCacheBase::OnConfigChanged(const VideoConfig& config)
   {
     Invalidate();
     TexDecoder_SetTexFmtOverlayOptions(config.bTexFmtOverlayEnable, config.bTexFmtOverlayCenter);
+  }
+  else if (config.bHiresTextures != m_backup_config.hires_textures)
+  {
+    InvalidateDecoded();
   }
 
   SetBackupConfig(config);
@@ -1843,6 +1858,19 @@ RcTcacheEntry TextureCacheBase::GetXFBTexture(u32 address, u32 width, u32 height
 
     GetDisplayRectForXFBEntry(entry.get(), width, height, display_rect);
     return entry;
+  }
+
+  // Game Vault: a frame whose memory is still the pink pattern, with no copy of the picture to cover it
+  if (GvEnhance::On())
+  {
+    const u8* middle = src_data + height / 2 * stride + (stride / 2 & ~1u);
+    const bool pink = middle[0] == 1 && middle[1] == 254 && middle[2] == 1 && middle[3] == 254;
+    if (pink && std::ranges::none_of(m_textures_by_address, [&](const auto& e) {
+          return e.second->is_xfb_copy && e.second->OverlapsMemoryRange(address, total_size);
+        }))
+    {
+      GvEnhance::CountPink();
+    }
   }
 
   // Create a new VRAM texture, and fill it with the data from guest RAM.

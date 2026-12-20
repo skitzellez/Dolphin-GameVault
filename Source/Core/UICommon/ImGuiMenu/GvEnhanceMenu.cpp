@@ -77,6 +77,15 @@ void DrawTab()
   ImGui::Spacing();
   ImGui::TextUnformatted(T(GvT("Enhanced Textures: {} ({} MB)"), st.ready, (st.pack_bytes + 524288) >> 20).c_str());
   ImGui::TextUnformatted(T(GvT("Waiting for the Next Start: {}"), st.waiting).c_str());
+  ImGui::TextUnformatted(st.place == Place::Drive ? T(GvT("Saved On: Drive {}"), fmt::format("{}:", st.letter)).c_str() :
+                         st.place == Place::Dev   ? GvT("Saved On: Dev Storage") :
+                                                    GvT("Saved On: App Storage"));
+  if (st.no_room)
+  {
+    ImGui::PushStyleColor(ImGuiCol_Text, kAmber);
+    ImGui::TextWrapped("%s", GvT("Not enough storage. Plug in a USB drive that has a Game Vault folder."));
+    ImGui::PopStyleColor();
+  }
   if (!st.last_compare.empty())
   {
     ImGui::TextUnformatted(GvT("Speed Test:"));
@@ -179,6 +188,7 @@ static void Draw(const Work& w, float u)
     dl->AddRectFilledMultiColor(ImVec2(0, 0), screen, top, top, bottom, bottom);
     const float y = screen.y / 2;
     const bool results = !w.running && !w.checks.empty();
+    const ImU32 red = IM_COL32(255, 96, 84, 255);
     const float up = results ? 300 * u : 190 * u;
     Centered(GvT("AI Enhance"), y - up, 64 * u, white);
     Centered(w.title, y - up + 82 * u, 34 * u, dim);
@@ -198,12 +208,21 @@ static void Draw(const Work& w, float u)
       }
       Centered(T(GvT("Self-Test: {} of {} Passed"), passed, w.checks.size()), row + 26 * u, 38 * u,
                passed == w.checks.size() ? IM_COL32(92, 217, 115, 255) : IM_COL32(255, 96, 84, 255));
+      if (w.no_room)
+        Centered(GvT("Not enough storage. Plug in a USB drive that has a Game Vault folder."), row + 92 * u, 30 * u, white);
+      Centered(GvT("Press A to Play"), screen.y - 130 * u, 32 * u, white);
+    }
+    else if (!w.running && w.no_room)
+    {
+      Centered(GvT("Not Enough Storage"), y - 40 * u, 38 * u, red);
+      Centered(GvT("Not enough storage. Plug in a USB drive that has a Game Vault folder."), y + 24 * u, 30 * u, white);
       Centered(GvT("Press A to Play"), screen.y - 130 * u, 32 * u, white);
     }
     else
     {
       const float half = 480 * u, bar = y + 20 * u;
-      Centered(w.testing ? std::string(GvT("Testing Your Console")) :
+      Centered(w.moving  ? std::string(GvT("Moving Textures to Your Drive")) :
+               w.testing ? std::string(GvT("Testing Your Console")) :
                            T(GvT("Enhancing Textures: {} of {}"), w.done, w.total),
                bar - 66 * u, 38 * u, white);
       const ImVec2 a(screen.x / 2 - half, bar), b(screen.x / 2 + half, bar + 18 * u);
@@ -211,7 +230,7 @@ static void Draw(const Work& w, float u)
       const float f = std::clamp(w.fraction, 0.f, 1.f);
       if (f > 0.01f)
         dl->AddRectFilled(a, ImVec2(a.x + std::max(18 * u, (b.x - a.x) * f), b.y), blue, 9 * u);
-      if (!w.testing && w.fraction > 0.08f && w.running)
+      if (!w.testing && !w.moving && w.fraction > 0.08f && w.running)
       {
         static double s_at = 0;  // seconds the enhancing itself took so far, without the test before it
         static float s_from = 0;
@@ -262,12 +281,12 @@ void RunScreen(const WindowSystemInfo& wsi)
     const auto now = std::chrono::steady_clock::now();
     if (!w.running)
     {
-      // the test's results stay for 12 seconds, or until A
-      if (w.checks.empty())
+      // the test's results stay for 12 seconds, "not enough storage" for 6, or until A
+      if (w.checks.empty() && !w.no_room)
         break;
       if (results_since == std::chrono::steady_clock::time_point{})
         results_since = now;
-      if (now - results_since > std::chrono::seconds(12) || Pressed("Button A"))
+      if (now - results_since > std::chrono::seconds(w.checks.empty() ? 6 : 12) || Pressed("Button A"))
         break;
     }
     else if (Pressed("Button B"))

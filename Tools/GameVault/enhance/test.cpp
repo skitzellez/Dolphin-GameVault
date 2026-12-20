@@ -31,7 +31,7 @@ int main(int, char** v)
   h.folder_size = [](const std::string& d) { u64 n = 0; for (auto& x : fs::directory_iterator(d)) n += x.file_size(); return n; };
   h.free_space = [](const std::string& d) { return u64(fs::space(d).available); };
   Progress p;
-  for (auto& c : SelfTest(h, v[2], &p)) printf("%s  %s: %s\n", c.passed ? "PASS" : "FAIL", c.name, c.detail.c_str());
+  for (auto& c : SelfTest(h, v[2], "PC", 0, &p)) printf("%s  %s: %s\n", c.passed ? "PASS" : "FAIL", c.name, c.detail.c_str());
   Progress q;
   const Result r = EnhanceFolder(h, v[1], v[2], u64(4) << 30, u64(1) << 30, &q, true);
   printf("found %u, enhanced %u, bad %u, left %u, pieces %u, %.1f s (graphics %.1f s, longest %.0f ms), %.1f MB, error '%s'\n", r.found, r.enhanced, r.bad, r.left, r.tiles, r.seconds, r.gpu_seconds, r.tile_ms_max, r.bytes / 1e6, r.error.c_str());

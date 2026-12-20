@@ -275,6 +275,9 @@ public:
   void Cleanup(int _frameCount);
 
   void Invalidate();
+  // Game Vault: only what was decoded from the game's memory. Copies of the picture stay: their memory may hold just
+  // the pink "uninitialized" pattern, which would be on screen for a frame.
+  void InvalidateDecoded();
   void ReleaseToPool(TCacheEntry* entry);
 
   TCacheEntry* Load(const TextureInfo& texture_info);

@@ -30,6 +30,10 @@ Enhance This Game	Melhorar Este Jogo
 An AI on your console redraws this game's textures four times larger. Play as usual: new textures are enhanced the next time the game starts.	Uma IA no seu console redesenha as texturas deste jogo quatro vezes maiores. Jogue normalmente: as texturas novas são melhoradas na próxima vez que o jogo iniciar.
 Enhanced Textures: {} ({} MB)	Texturas Melhoradas: {} ({} MB)
 Waiting for the Next Start: {}	Esperando o Próximo Início: {}
+Saved On: Drive {}	Salvo em: Unidade {}
+Saved On: Dev Storage	Salvo em: Armazenamento Dev
+Saved On: App Storage	Salvo em: Armazenamento de Apps
+Not enough storage. Plug in a USB drive that has a Game Vault folder.	Armazenamento insuficiente. Conecte uma unidade USB que tenha uma pasta Game Vault.
 Speed Test:	Teste de Velocidade:
 Passed	Aprovado
 Slower Than Normal	Mais Lento que o Normal
@@ -43,6 +47,8 @@ AI model: Real-ESRGAN by Xintao Wang and contributors (BSD 3-Clause)	Modelo de I
 Failed	Falhou
 Self-Test: {} of {} Passed	Autoteste: {} de {} Aprovados
 Press A to Play	Pressione A para Jogar
+Not Enough Storage	Armazenamento Insuficiente
+Moving Textures to Your Drive	Movendo Texturas para a Sua Unidade
 Testing Your Console	Testando o Seu Console
 Enhancing Textures: {} of {}	Melhorando Texturas: {} de {}
 About {} Seconds Left	Faltam Cerca de {} Segundos
