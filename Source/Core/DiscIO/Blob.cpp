@@ -214,6 +214,7 @@ u32 SectorReader::ReadChunk(u8* buffer, u64 chunk_num)
 std::unique_ptr<BlobReader> CreateBlobReader(const std::string& filename)
 {
   File::IOFile file(filename, "rb");
+  file.KeepOwnPosition();  // Game Vault: the disc is read by several threads
   u32 magic;
   if (!file.ReadArray(&magic, 1))
     return nullptr;

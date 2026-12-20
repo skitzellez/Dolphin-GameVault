@@ -41,6 +41,7 @@ std::unique_ptr<SplitPlainFileReader> SplitPlainFileReader::Create(std::string_v
     File::IOFile f(fmt::format("{}.part{}.iso", base_path, index), "rb");
     if (!f.IsOpen())
       break;
+    f.KeepOwnPosition();
     const u64 size = f.GetSize();
     if (size == 0)
       return nullptr;

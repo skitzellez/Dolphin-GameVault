@@ -52,6 +52,17 @@ std::unique_ptr<BlobReader> WbfsFileReader::CopyReader() const
       std::unique_ptr<WbfsFileReader>(new WbfsFileReader(m_files[0].file.Duplicate("rb")));
   for (size_t ix = 1; ix < m_files.size(); ix++)
     retval->AddFileToList(m_files[ix].file.Duplicate("rb"));
+
+  // Game Vault: the constructor only saw the first file. For a game split over several files (.wbfs, .wbf1) it finds
+  // the size wrong and stops before it has the block table, so the copy takes over what is already known here.
+  retval->m_hd_sector_size = m_hd_sector_size;
+  retval->m_wbfs_sector_size = m_wbfs_sector_size;
+  retval->m_wbfs_sector_count = m_wbfs_sector_count;
+  retval->m_disc_info_size = m_disc_info_size;
+  retval->m_header = m_header;
+  retval->m_wlba_table = m_wlba_table;
+  retval->m_blocks_per_disc = m_blocks_per_disc;
+  retval->m_good = m_good;
   return retval;
 }
 
@@ -83,6 +94,7 @@ bool WbfsFileReader::AddFileToList(File::IOFile file)
 {
   if (!file.IsOpen())
     return false;
+  file.KeepOwnPosition();
 
   const u64 file_size = file.GetSize();
   m_files.emplace_back(std::move(file), m_size, file_size);

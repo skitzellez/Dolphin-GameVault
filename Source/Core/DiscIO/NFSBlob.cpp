@@ -89,6 +89,7 @@ std::vector<File::IOFile> NFSFileReader::OpenFiles(const std::string& directory,
       return {};
     }
 
+    child.KeepOwnPosition();
     *raw_size_out += child.GetSize();
     files.emplace_back(std::move(child));
   }

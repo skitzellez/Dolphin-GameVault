@@ -3,6 +3,7 @@
 
 #include "Common/IOFile.h"
 
+#include <algorithm>
 #include <cstddef>
 #include <cstdio>
 #include <string>
@@ -81,6 +82,8 @@ void IOFile::Swap(IOFile& other) noexcept
   std::swap(m_good, other.m_good);
   std::swap(m_remote, other.m_remote);
   std::swap(m_remote_pos, other.m_remote_pos);
+  std::swap(m_own_position, other.m_own_position);
+  std::swap(m_position, other.m_position);
 }
 
 bool IOFile::Open(const std::string& filename, const char openmode[],
@@ -143,6 +146,8 @@ bool IOFile::Close()
     m_remote_pos = 0;
     return m_good;
   }
+  m_own_position = false;
+  m_position = 0;
   if (!IsOpen() || 0 != std::fclose(m_file))
     m_good = false;
 
@@ -160,10 +165,44 @@ IOFile IOFile::Duplicate(const char openmode[]) const
     return copy;
   }
 #ifdef _WIN32
-  return IOFile(_fdopen(_dup(_fileno(m_file)), openmode));
+  IOFile copy(_fdopen(_dup(_fileno(m_file)), openmode));
+  copy.m_own_position = m_own_position && copy.m_file;
+  copy.m_position = m_position;
+  return copy;
 #else   // _WIN32
   return IOFile(fdopen(dup(fileno(m_file)), openmode));
 #endif  // _WIN32
+}
+
+void IOFile::KeepOwnPosition()
+{
+#ifdef _WIN32
+  if (m_remote || !m_file || m_own_position)
+    return;
+  m_position = Tell();
+  m_own_position = true;
+#endif
+}
+
+size_t IOFile::ReadAtOwnPosition(void* data, size_t length)
+{
+  size_t done = 0;
+#ifdef _WIN32
+  const HANDLE handle = reinterpret_cast<HANDLE>(_get_osfhandle(_fileno(m_file)));
+  while (done < length)
+  {
+    OVERLAPPED at{};
+    at.Offset = static_cast<DWORD>(m_position);
+    at.OffsetHigh = static_cast<DWORD>(m_position >> 32);
+    const DWORD want = static_cast<DWORD>(std::min<size_t>(length - done, 0x10000000));
+    DWORD got = 0;
+    if (!ReadFile(handle, static_cast<u8*>(data) + done, want, &got, &at) || got == 0)
+      break;
+    done += got;
+    m_position += got;
+  }
+#endif
+  return done;
 }
 
 void IOFile::SetHandle(std::FILE* file)
@@ -177,6 +216,14 @@ u64 IOFile::GetSize() const
 {
   if (m_remote)
     return RemoteFileSize(m_remote);
+#ifdef _WIN32
+  if (m_own_position)
+  {
+    LARGE_INTEGER size{};
+    GetFileSizeEx(reinterpret_cast<HANDLE>(_get_osfhandle(_fileno(m_file))), &size);
+    return static_cast<u64>(size.QuadPart);
+  }
+#endif
   if (IsOpen())
     return File::GetSize(m_file);
   else
@@ -212,6 +259,17 @@ bool IOFile::Seek(s64 offset, SeekOrigin origin)
       m_remote_pos = static_cast<u64>(base + offset);
     return m_good;
   }
+  if (m_own_position)
+  {
+    const s64 base = origin == SeekOrigin::Begin ? 0 :
+                     origin == SeekOrigin::Current ? static_cast<s64>(m_position) :
+                                                     static_cast<s64>(GetSize());
+    if (base + offset < 0)
+      m_good = false;
+    else
+      m_position = static_cast<u64>(base + offset);
+    return m_good;
+  }
   if (!IsOpen() || 0 != fseeko(m_file, offset, fseek_origin))
     m_good = false;
 
@@ -222,6 +280,8 @@ u64 IOFile::Tell() const
 {
   if (m_remote)
     return m_remote_pos;
+  if (m_own_position)
+    return m_position;
   if (IsOpen())
     return ftello(m_file);
   else
@@ -241,7 +301,7 @@ bool IOFile::Flush()
 bool IOFile::Resize(u64 size)
 {
 #ifdef _WIN32
-  if (m_remote || !IsOpen() || 0 != _chsize_s(_fileno(m_file), size))
+  if (m_remote || m_own_position || !IsOpen() || 0 != _chsize_s(_fileno(m_file), size))
 #else
   // TODO: handle 64bit and growing
   if (!IsOpen() || 0 != ftruncate(fileno(m_file), size))

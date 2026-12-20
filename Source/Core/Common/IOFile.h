@@ -66,6 +66,11 @@ public:
 
   IOFile Duplicate(const char openmode[]) const;
 
+  // Game Vault: for a disc image that is read by several threads. Duplicates of a file share one position in
+  // Windows, so "seek, then read" on two threads gives one of them the other's data. After this call the file and
+  // its duplicates each keep their own position and read with it directly. Reading only.
+  void KeepOwnPosition();
+
   template <typename T>
   requires(std::is_trivially_copyable_v<T>)
   bool ReadArray(T* elements, size_t count, size_t* num_read = nullptr)
@@ -75,6 +80,13 @@ public:
     {
       const size_t got = ReadRemoteFile(m_remote, m_remote_pos, elements, count * sizeof(T));
       m_remote_pos += got;
+      read_count = got / sizeof(T);
+      if (read_count != count)
+        m_good = false;
+    }
+    else if (m_own_position)
+    {
+      const size_t got = ReadAtOwnPosition(elements, count * sizeof(T));
       read_count = got / sizeof(T);
       if (read_count != count)
         m_good = false;
@@ -92,7 +104,7 @@ public:
   requires(std::is_trivially_copyable_v<T>)
   bool WriteArray(const T* elements, size_t count)
   {
-    if (m_remote || !IsOpen() || count != std::fwrite(elements, sizeof(T), count, m_file))
+    if (m_remote || m_own_position || !IsOpen() || count != std::fwrite(elements, sizeof(T), count, m_file))
       m_good = false;
 
     return m_good;
@@ -141,10 +153,14 @@ public:
   }
 
 private:
+  size_t ReadAtOwnPosition(void* data, size_t length);
+
   std::FILE* m_file;
   bool m_good;
   RemoteFile* m_remote = nullptr;   // Game Vault: a network file instead of m_file
   u64 m_remote_pos = 0;
+  bool m_own_position = false;   // Game Vault: see KeepOwnPosition
+  u64 m_position = 0;
 };
 
 }  // namespace File
