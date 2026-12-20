@@ -3,6 +3,7 @@
 
 #include "InputCommon/ControllerInterface/SDL/SDL.h"
 
+#include <atomic>
 #include <span>
 #include <thread>
 #include <vector>
@@ -37,6 +38,10 @@ private:
   bool HandleEventAndContinue(const SDL_Event& e);
 
   Common::Event m_init_event;
+  // Game Vault: SDL is up and its thread handles events. SDL cannot start on nearly every Xbox; its thread then shuts
+  // SDL down while the main thread went on to push events into it, which crashed about 1 game start in 100 (12 consoles,
+  // 12-10 to 12-20). Nothing may call SDL unless this is set.
+  std::atomic<bool> m_ready = false;
   Uint32 m_stop_event_type;
   Uint32 m_populate_event_type;
   std::thread m_hotplug_thread;
@@ -181,14 +186,16 @@ InputBackend::InputBackend(ControllerInterface* controller_interface)
         if (!HandleEventAndContinue(e))
           return;
       }
+      m_ready = true;
     }
 
     SDL_Event e;
     while (SDL_WaitEvent(&e))
     {
       if (!HandleEventAndContinue(e))
-        return;
+        break;
     }
+    m_ready = false;
   });
 
   m_init_event.Wait();
@@ -199,15 +206,18 @@ InputBackend::~InputBackend()
   if (!m_hotplug_thread.joinable())
     return;
 
-  SDL_Event stop_event{m_stop_event_type};
-  SDL_PushEvent(&stop_event);
+  if (m_ready)
+  {
+    SDL_Event stop_event{m_stop_event_type};
+    SDL_PushEvent(&stop_event);
+  }
 
   m_hotplug_thread.join();
 }
 
 void InputBackend::PopulateDevices()
 {
-  if (!m_hotplug_thread.joinable())
+  if (!m_hotplug_thread.joinable() || !m_ready)
     return;
 
   SDL_Event populate_event{m_populate_event_type};
@@ -216,7 +226,8 @@ void InputBackend::PopulateDevices()
 
 void InputBackend::UpdateInput(std::vector<std::weak_ptr<ciface::Core::Device>>&)
 {
-  SDL_UpdateGamepads();
+  if (m_ready)
+    SDL_UpdateGamepads();
 }
 
 void InputBackend::OpenAndAddDevice(SDL_JoystickID instance_id)
