@@ -14,6 +14,7 @@
 #include "VideoCommon/ConstantManager.h"
 #include "VideoCommon/DriverDetails.h"
 #include "VideoCommon/FramebufferManager.h"
+#include "VideoCommon/GvEnhance/Feature.h"
 #include "VideoCommon/FramebufferShaderGen.h"
 #include "VideoCommon/Present.h"
 #include "VideoCommon/Statistics.h"
@@ -59,6 +60,12 @@ bool ShaderCache::Initialize()
 
 void ShaderCache::InitializeShaderCache()
 {
+  if (GvEnhance::g_screen_only)
+  {
+    m_async_shader_compiler->ResizeWorkerThreads(0);
+    return;
+  }
+
   u32 gv_threads = g_ActiveConfig.GetShaderPrecompilerThreads();
   const auto gv_start = std::chrono::steady_clock::now();
   const auto gv_ms = [&gv_start] {

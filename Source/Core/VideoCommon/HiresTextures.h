@@ -24,6 +24,7 @@ class HiresTexture
 public:
   static void Update();
   static void Clear();
+  static void GvPackChanged();  // Game Vault AI Enhance: turned on or off, or its pack deleted, while a game runs
   static void Shutdown();
   static std::shared_ptr<HiresTexture> Search(const TextureInfo& texture_info);
 

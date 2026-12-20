@@ -87,6 +87,7 @@
     <Text Include="$(BuildInfoTemplate)" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="UICommon\ImGuiMenu\GvEnhanceMenu.cpp" />
     <ClCompile Include="UICommon\ImGuiMenu\ImGuiFrontend.cpp" />
     <ClCompile Include="UICommon\ImGuiMenu\ImGuiFrontend_Settings.cpp" />
     <ClCompile Include="UICommon\ImGuiMenu\ImGuiMappingWindow.cpp" />
@@ -95,6 +96,7 @@
     <ClCompile Include="VideoCommon\XboxUberShaderWorkarounds.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="UICommon\ImGuiMenu\GvEnhanceMenu.h" />
     <ClInclude Include="UICommon\ImGuiMenu\ImGuiFrontend.h" />
     <ClInclude Include="UICommon\ImGuiMenu\ImGuiMappingWindow.h" />
     <ClInclude Include="UICommon\ImGuiMenu\ImGuiNetplay.h" />

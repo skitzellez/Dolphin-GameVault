@@ -7,6 +7,9 @@ import io, os, re, sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 SOURCES = ['Source/Core/VideoCommon/OnScreenDisplay.cpp',
+           'Source/Core/VideoCommon/HiresTextures.cpp',
+           'Source/Core/VideoCommon/GvEnhance/Feature.cpp',
+           'Source/Core/UICommon/ImGuiMenu/GvEnhanceMenu.cpp',
            'Source/Core/UICommon/ImGuiMenu/ImGuiFrontend_Settings.cpp',
            'Source/Core/UICommon/ImGuiMenu/ImGuiMappingWindow.cpp']
 LANGS = [('pt', 'pt_BR'), ('es', 'es'), ('fr', 'fr'), ('de', 'de'), ('it', 'it')]

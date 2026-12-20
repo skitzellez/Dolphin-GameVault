@@ -6,6 +6,7 @@ Save States	Salvataggi di Stato
 Warning: Savestates can be buggy with Dual Core enabled, do not rely on them or you may risk losing progress.	Attenzione: i salvataggi di stato possono dare problemi con il Dual Core attivo. Non affidarti solo a loro o rischi di perdere i progressi.
 Port %d - %s	Slot %d - %s
 Options	Opzioni
+AI Enhance	Miglioramento IA
 Achievements	Achievement
 Achievement List	Elenco Obiettivi
 Leaderboards	Classifiche
@@ -15,6 +16,44 @@ Unlocked	Sbloccato
 Locked	Bloccato
 Netplay	Gioco Online
 You are not currently in any Netplay lobby.	Non sei in nessuna stanza di gioco online.
+AI Enhance: {} Textures	Miglioramento IA: {} Texture
+AI Enhance Speed Test: Passed	Test di Velocità IA: Superato
+AI Enhance Speed Test: Slower Than Normal	Test di Velocità IA: Più Lento del Normale
+AI Enhance Speed Test: Keep Playing, About 50 Seconds	Test di Velocità IA: Continua a Giocare, Circa 50 Secondi
+Graphics	Grafica
+AI Model	Modello IA
+Speed	Velocità
+Compression	Compressione
+Storage	Archiviazione
+AI Enhance works with GameCube and Wii discs.	Il Miglioramento IA funziona con i dischi GameCube e Wii.
+Enhance This Game	Migliora Questo Gioco
+An AI on your console redraws this game's textures four times larger. Play as usual: new textures are enhanced the next time the game starts.	Un'IA sulla tua console ridisegna le texture di questo gioco quattro volte più grandi. Gioca come sempre: le nuove texture vengono migliorate al prossimo avvio del gioco.
+Enhanced Textures: {} ({} MB)	Texture Migliorate: {} ({} MB)
+Waiting for the Next Start: {}	In Attesa del Prossimo Avvio: {}
+Saved On: Drive {}	Salvato su: Unità {}
+Saved On: Dev Storage	Salvato su: Memoria Dev
+Saved On: App Storage	Salvato su: Memoria App
+Not enough storage. Plug in a USB drive that has a Game Vault folder.	Spazio insufficiente. Collega un'unità USB con una cartella Game Vault.
+Speed Test:	Test di Velocità:
+Passed	Superato
+Slower Than Normal	Più Lento del Normale
+Show Original Textures	Mostra Texture Originali
+Run Tests	Esegui Test
+Testing Speed...	Test di Velocità in Corso...
+Finishes the Next Time This Game Starts	Termina al Prossimo Avvio di Questo Gioco
+Press Again to Delete	Premi di Nuovo per Eliminare
+Delete Enhanced Textures	Elimina Texture Migliorate
+AI model: Real-ESRGAN by Xintao Wang and contributors (BSD 3-Clause)	Modello IA: Real-ESRGAN di Xintao Wang e collaboratori (BSD 3-Clause)
+Failed	Fallito
+Self-Test: {} of {} Passed	Autotest: {} di {} Superati
+Press A to Play	Premi A per Giocare
+Not Enough Storage	Spazio Insufficiente
+Moving Textures to Your Drive	Spostamento delle Texture sulla Tua Unità
+Testing Your Console	Test della Tua Console
+Enhancing Textures: {} of {}	Miglioramento delle Texture: {} di {}
+About {} Seconds Left	Circa {} Secondi Rimasti
+About {} Minutes Left	Circa {} Minuti Rimasti
+Press B to Skip and Continue Next Time	Premi B per Saltare e Continuare la Prossima Volta
 Dual Core	Dual Core
 Synchronize GPU Thread	Sincronizza Thread GPU
 Enable Cheats	Abilita trucchi
@@ -281,7 +320,6 @@ Username	Username
 Edit Username	Modifica Nome Utente
 Password	Password
 Edit Password	Modifica Password
-Log In	Login
 %u points	%u punti
 Log Out	Logut
 Unlocked %u/%u achievements worth %u/%u points	Sbloccati %u/%u obiettivi, per %u/%u punti
@@ -301,7 +339,6 @@ Enable Progress Notifications	Attiva Avvisi di Progresso
 Enable progress notifications on achievements.\n\nDisplays a brief popup message whenever the player makes progress on an achievement that tracks an accumulated value, such as 60 out of 120 stars.	Attiva gli avvisi di progresso degli obiettivi.\n\nMostra un breve messaggio ogni volta che avanzi in un obiettivo che conta un totale, come 60 stelle su 120.
 RetroAchievements support is not enabled in this build.	Il supporto a RetroAchievements non è attivo in questa versione.
 Interface	Interfaccia
-Graphics	Video
 Audio	Audio
 Controls	Controlli
 Paths	Percorsi

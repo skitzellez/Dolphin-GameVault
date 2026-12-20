@@ -33,11 +33,14 @@
 
 #include "UICommon/GameFile.h"
 #include "UICommon/ImGuiMenu/GvLang.h"
+#include "UICommon/ImGuiMenu/GvEnhanceMenu.h"
 #include "UICommon/ImGuiMenu/ImGuiFrontend.h"
 #include "UICommon/ImGuiMenu/ImGuiNetplay.h"
 #include "UICommon/ImGuiMenu/WinRTKeyboard.h"
 #include "UICommon/UICommon.h"
 
+#include "VideoCommon/GvEnhance/Feature.h"
+#include "VideoCommon/PerformanceMetrics.h"
 #include "VideoCommon/OnScreenDisplay.h"
 #include "VideoCommon/Present.h"
 
@@ -54,6 +57,7 @@
 #include "Core/Config/MainSettings.h"
 #include "Core/Boot/Boot.h"
 #include "Core/Config/GraphicsSettings.h"
+#include "DiscIO/VolumeDisc.h"
 #include "Core/BootManager.h"
 #include "Core/Core.h"
 #ifdef USE_RETRO_ACHIEVEMENTS
@@ -424,6 +428,44 @@ static void GvHookLog()
   }
 }
 
+// AI Enhance (VideoCommon/GvEnhance): its report goes into this log and into its own, which keeps the last sessions
+// (Game Vault sends every .log of the folder with a problem report)
+static void GvEnhanceLog(const std::string& line)
+{
+  GvLog("AI Enhance: " + line);
+  const std::wstring shared = GvSharedFolder();
+  if (shared.empty())
+    return;
+  const std::wstring path = shared + L"\\logs\\AI Enhance (GameCube, Wii).log";
+  static bool first = true;
+  WIN32_FILE_ATTRIBUTE_DATA at = {};
+  const bool big = first && GetFileAttributesExW(path.c_str(), GetFileExInfoStandard, &at) && at.nFileSizeLow > 100000;
+  std::FILE* f = _wfsopen(path.c_str(), big ? L"w" : L"a", _SH_DENYWR);
+  if (!f)
+    return;
+  SYSTEMTIME t;
+  GetLocalTime(&t);
+  if (first)
+  {
+    GAMING_DEVICE_MODEL_INFORMATION info = {};
+    GetGamingDeviceModelInformation(&info);
+    const char* console = info.vendorId != GAMING_DEVICE_VENDOR_ID_MICROSOFT                  ? "PC" :
+                          info.deviceId == GAMING_DEVICE_DEVICE_ID_XBOX_SERIES_S              ? "Xbox Series S" :
+                          info.deviceId == GAMING_DEVICE_DEVICE_ID_XBOX_SERIES_X ||
+                                  info.deviceId == GAMING_DEVICE_DEVICE_ID_XBOX_SERIES_X_DEVKIT ? "Xbox Series X" :
+                                                                                                "Xbox One";
+    const auto v = winrt::Windows::ApplicationModel::Package::Current().Id().Version();
+    std::string version = g_base && g_base->version >= 2 && g_base->top_version ?
+                              WStringToUTF8(g_base->top_version) :
+                              fmt::format("{}.{}.{}.{}", v.Major, v.Minor, v.Build, v.Revision);
+    std::fprintf(f, "\n%04d-%02d-%02d  Dolphin for Game Vault %s, %s (model %u)\n", t.wYear, t.wMonth, t.wDay,
+                 version.c_str(), console, unsigned(info.deviceId));
+    first = false;
+  }
+  std::fprintf(f, "%02d:%02d:%02d %s\n", t.wHour, t.wMinute, t.wSecond, line.c_str());
+  std::fclose(f);
+}
+
 // Rumble: up to 1.1.9.108 the default controller settings sent rumble to "Rumble 0", an output Xbox pads do not
 // have (they rumble through "Motor L"/"Motor R"), so GameCube and Wii games never shook the pad. Settings saved
 // with that old default get both motors instead; a rumble line the player changed themselves is left alone.
@@ -686,6 +728,7 @@ struct App : implements<App, IFrameworkViewSource, IFrameworkView>
 
           Core::Stop(system);
           Core::Shutdown(system);
+          GvEnhance::EndGame();
           m_running.Clear();
 
           // Only set frontend reset after proper cleanup
@@ -694,6 +737,8 @@ struct App : implements<App, IFrameworkViewSource, IFrameworkView>
         }
 
         ::Core::HostDispatchJobs(system);
+        GvEnhance::Tick(Core::GetState(system) == Core::State::Running && !OSD::GvMenuOpen(),
+                        g_perf_metrics.GetSpeed(), g_perf_metrics.GetFPS());
 
         if (Core::IsRunningOrStarting(Core::System::GetInstance()))
         {
@@ -903,6 +948,33 @@ struct App : implements<App, IFrameworkViewSource, IFrameworkView>
       Core::Shutdown(system);
       co_return;
     }
+    // AI Enhance: new textures from the last time are made ready now, on a screen of their own (B skips)
+    {
+      std::string id, title;
+      if (const auto* disc = std::get_if<BootParameters::Disc>(&boot->parameters); disc && disc->volume)
+      {
+        id = disc->volume->GetGameID(disc->volume->GetGamePartition());
+        const auto names = disc->volume->GetLongNames();
+        const auto english = names.find(DiscIO::Language::English);
+        title = english != names.end()   ? english->second :
+                !names.empty()           ? names.begin()->second :
+                                           disc->volume->GetInternalName(disc->volume->GetGamePartition());
+        std::replace(title.begin(), title.end(), '\n', ' ');
+      }
+      GvEnhance::SetHost(GvEnhanceLog, [] {
+        return static_cast<u32>(winrt::Windows::System::MemoryManager::AppMemoryUsage() >> 20);
+      });
+      GvEnhance::BeginGame(id, title);
+      if (m_link_ai_enhance >= 0)
+        GvEnhance::SetOn(m_link_ai_enhance == 1);
+      if (GvEnhance::WorkWaiting())
+      {
+        GvLog("step: AI Enhance screen");
+        GvEnhance::RunScreen(wsi);
+        GvLog("step: AI Enhance screen done");
+      }
+      GvEnhance::BeginPlay();
+    }
     if (!BootManager::BootCore(system, std::move(boot), wsi))
     {
       GvLog("boot: failed (Dolphin's reason is in the lines above)");
@@ -943,6 +1015,7 @@ struct App : implements<App, IFrameworkViewSource, IFrameworkView>
       auto query = protocolActivatedEventArgs.Uri().QueryParsed();
 
       m_link_wiilink = false;   // only a link that asks for it
+      m_link_ai_enhance = -1;
       for (uint32_t i = 0; i < query.Size(); i++)
       {
         auto arg = query.GetAt(i);
@@ -995,6 +1068,11 @@ struct App : implements<App, IFrameworkViewSource, IFrameworkView>
           // Game Vault 12-09: the Wii channel's Play Online: WiiConnect24 through WiiLink (wiilink24.com) this time
           m_link_wiilink = arg.Value() == L"1";
         }
+        else if (arg.Name() == winrt::hstring(L"aienhance"))
+        {
+          // Game Vault's per-game AI Enhance choice (0 or 1); no argument = as the player left it in Dolphin's menu
+          m_link_ai_enhance = arg.Value() == L"1" ? 1 : 0;
+        }
         else if (arg.Name() == winrt::hstring(L"netplay"))
         {
           // Game Vault 12-08: Play Online: Dolphin's netplay screen with this game, not the game alone
@@ -1041,6 +1119,7 @@ struct App : implements<App, IFrameworkViewSource, IFrameworkView>
   bool m_link_pending = false;
   bool m_link_netplay = false;
   bool m_link_wiilink = false;
+  int m_link_ai_enhance = -1;  // aienhance=0/1 in the link: turn AI Enhance off or on for this game
 
   void StartFromLink()
   {
@@ -1142,8 +1221,10 @@ struct App : implements<App, IFrameworkViewSource, IFrameworkView>
     GvStartGood();
 
     // The Series S/X quits fast, so let's immediately shutdown to ensure all the caches save.
+    GvEnhance::SkipWork();
     Core::Stop(system);
     Core::Shutdown(system);
+    GvEnhance::EndGame();
     UICommon::Shutdown();
 
     if (!m_launchOnExit.empty())

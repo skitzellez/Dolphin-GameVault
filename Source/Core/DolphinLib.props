@@ -746,6 +746,9 @@
     <ClInclude Include="VideoCommon\GraphicsModSystem\Runtime\GraphicsModGroup.h" />
     <ClInclude Include="VideoCommon\GraphicsModSystem\Runtime\GraphicsModManager.h" />
     <ClInclude Include="VideoCommon\GXPipelineTypes.h" />
+    <ClInclude Include="VideoCommon\GvEnhance\Engine.h" />
+    <ClInclude Include="VideoCommon\GvEnhance\Feature.h" />
+    <ClInclude Include="VideoCommon\GvEnhance\Shaders.h" />
     <ClInclude Include="VideoCommon\HiresTextures.h" />
     <ClInclude Include="VideoCommon\ImageWrite.h" />
     <ClInclude Include="VideoCommon\IndexGenerator.h" />
@@ -1414,6 +1417,11 @@
     <ClCompile Include="VideoCommon\GraphicsModSystem\Runtime\FBInfo.cpp" />
     <ClCompile Include="VideoCommon\GraphicsModSystem\Runtime\GraphicsModActionFactory.cpp" />
     <ClCompile Include="VideoCommon\GraphicsModSystem\Runtime\GraphicsModManager.cpp" />
+    <ClCompile Include="VideoCommon\GvEnhance\Dxt.cpp" />
+    <ClCompile Include="VideoCommon\GvEnhance\Engine.cpp" />
+    <ClCompile Include="VideoCommon\GvEnhance\Feature.cpp" />
+    <ClCompile Include="VideoCommon\GvEnhance\Gpu.cpp" />
+    <ClCompile Include="VideoCommon\GvEnhance\Model.cpp" />
     <ClCompile Include="VideoCommon\HiresTextures.cpp" />
     <ClCompile Include="VideoCommon\IndexGenerator.cpp" />
     <ClCompile Include="VideoCommon\LightingShaderGen.cpp" />
