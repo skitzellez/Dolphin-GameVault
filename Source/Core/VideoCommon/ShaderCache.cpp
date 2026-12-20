@@ -26,6 +26,8 @@
 #include "VideoCommon/XboxUberShaderWorkarounds.h"
 #endif
 
+#include <chrono>
+
 #include <imgui.h>
 
 std::unique_ptr<VideoCommon::ShaderCache> g_shader_cache;
@@ -57,6 +59,11 @@ bool ShaderCache::Initialize()
 
 void ShaderCache::InitializeShaderCache()
 {
+  u32 gv_threads = g_ActiveConfig.GetShaderPrecompilerThreads();
+  const auto gv_start = std::chrono::steady_clock::now();
+  const auto gv_ms = [&gv_start] {
+    return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - gv_start).count();
+  };
   m_async_shader_compiler->ResizeWorkerThreads(g_ActiveConfig.GetShaderPrecompilerThreads());
 
   // Load shader and UID caches.
@@ -70,11 +77,19 @@ void ShaderCache::InitializeShaderCache()
   if (g_ActiveConfig.UsingUberShaders())
   {
 #ifdef WINRT_XBOX
-    // On Xbox, reduce the number of precompiler threads to avoid overwhelming the driver
-    m_async_shader_compiler->ResizeWorkerThreads(std::min(g_ActiveConfig.GetShaderPrecompilerThreads(), 2u));
+    // Game Vault: the port built them on two threads "to avoid overwhelming the driver", which made every start wait 31 s
+    // or more (half of the players' starts, logs 12-14 to 12-20). Nothing else runs yet at this point.
+    gv_threads = 6;
+    m_async_shader_compiler->ResizeWorkerThreads(gv_threads);
 #endif
     QueueUberShaderPipelines();
   }
+  const auto gv_load_ms = gv_ms();
+  size_t gv_saved = 0, gv_missing = 0;
+  for (const auto& it : m_gx_pipeline_cache)
+    (it.second.first ? gv_saved : gv_missing)++;
+  for (const auto& it : m_gx_uber_pipeline_cache)
+    (it.second.first ? gv_saved : gv_missing)++;
 
   // Compile all known UIDs.
   CompileMissingPipelines();
@@ -86,6 +101,9 @@ void ShaderCache::InitializeShaderCache()
   if (g_ActiveConfig.bWaitForShadersBeforeStarting)
     WaitForAsyncCompiler();
 #endif
+
+  NOTICE_LOG_FMT(VIDEO, "Game Vault: shaders ready after {} ms: {} pipelines loaded in {} ms, {} built on {} threads",
+                 gv_ms(), gv_saved, gv_load_ms, gv_missing, gv_threads);
 
   // Switch to the runtime shader compiler thread configuration.
   m_async_shader_compiler->ResizeWorkerThreads(g_ActiveConfig.GetShaderCompilerThreads());
@@ -890,6 +908,8 @@ const AbstractPipeline* ShaderCache::InsertGXPipeline(const GXPipelineUid& confi
   if (!entry.first && pipeline)
   {
     entry.first = std::move(pipeline);
+    // Game Vault: not saved on the Xbox. Tried 12-20 (Series X, D3D12): asking the driver for a finished pipeline's data
+    // ends the graphics device (DXGI_ERROR_DRIVER_INTERNAL_ERROR, 0x887a0020) before the first picture.
 #ifndef WINRT_XBOX
     if (g_ActiveConfig.bShaderCache)
     {
