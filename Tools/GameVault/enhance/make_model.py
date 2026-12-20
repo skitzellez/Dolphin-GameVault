@@ -65,7 +65,8 @@ words = flat.tobytes()
 words = np.frombuffer(words, '<u8')
 with open(os.path.join(OUT, 'Model.cpp'), 'w', newline='\n') as f:
     f.write('// Made by Tools/GameVault/enhance/make_model.py - do not edit by hand.\n'
-            '// Real-ESRGAN realesr-general-x4v3, Copyright (c) 2021, Xintao Wang, BSD-3-Clause (LICENSE.txt here).\n'
+            '// Real-ESRGAN realesr-general-x4v3, Copyright (c) 2021, Xintao Wang, BSD-3-Clause (LICENSE.txt here),\n'
+            '// trained further for old game textures by Game Vault, with CC0 art and OFL fonts only.\n'
             '// SPDX-License-Identifier: BSD-3-Clause\n\n#include "VideoCommon/GvEnhance/Engine.h"\n\n'
             '// clang-format off\nnamespace GvEnhance\n{\n')
     f.write('const size_t k_model_floats = %d;\nconst size_t k_model_conv_count = %d;\n' % (len(flat), len(groups)))
