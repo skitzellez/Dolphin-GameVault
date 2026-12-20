@@ -203,6 +203,9 @@ Edit IP	Editar IP
 Port	Puerto
 Add Server	Añadir Servidor
 Remove Selected	Quitar Seleccionado
+Second Memory Card (Slot B)	Segunda tarjeta de memoria (ranura B)
+Gives GameCube games a second memory card with its own saves. Turned on, it works right away. Turned off, it is removed the next time a game starts, and its saves are kept.	Da a los juegos de GameCube una segunda tarjeta de memoria con sus propias partidas. Al activarla, funciona al momento. Al desactivarla, se quita la próxima vez que inicies un juego, y sus partidas se conservan.
+Memory Cards	Tarjetas de memoria
 IPL Settings	Ajustes del IPL
 Skip Main Menu	Omitir menú principal
 No GameCube BIOS found. Put IPL ROMs in User/GC/<region>/IPL.bin to enable IPL functionality.	No se encontró BIOS de GameCube. Pon las ROM IPL en User/GC/<región>/IPL.bin para usar el IPL.

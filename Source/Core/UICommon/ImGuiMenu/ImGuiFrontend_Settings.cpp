@@ -37,10 +37,15 @@
 #include "Core/Config/UISettings.h"
 #include "Core/Config/WiimoteSettings.h"
 #include "Core/IOS/FS/FileSystem.h"
+#include "Core/Core.h"
+#include "Core/CoreTiming.h"
+#include "Core/HW/EXI/EXI.h"
+#include "Core/HW/EXI/EXI_Device.h"
 #include "Core/HW/SI/SI_Device.h"
 #include "Core/HW/GCPad.h"
 #include "Core/HW/Wiimote.h"
 #include "Core/HW/WiimoteEmu/Extension/Extension.h"
+#include "Core/NetPlayProto.h"
 #include "Core/PowerPC/PowerPC.h"
 #include "Core/TitleDatabase.h"
 #include "Core/WiiUtils.h"
@@ -1422,8 +1427,44 @@ void CreateControlsTab(UIState* state)
     ImGuiMappingWindow::Draw(state->mappingWindowPort, state);
 }
 
+// Game Vault: a second memory card in Slot B (its own save folder, "Card B"), for games that use two cards
+static void CreateSecondMemoryCardOption()
+{
+  using ExpansionInterface::EXIDeviceType;
+  using ExpansionInterface::Slot;
+
+  const EXIDeviceType in_slot = Config::Get(Config::MAIN_SLOT_B);
+  bool second_card =
+      in_slot == EXIDeviceType::MemoryCardFolder || in_slot == EXIDeviceType::MemoryCard;
+
+  // an online room decides the cards for everyone in it
+  const bool online = NetPlay::IsNetPlayRunning();
+  ImGui::BeginDisabled(online);
+  if (ImGui::Checkbox(GvT("Second Memory Card (Slot B)"), &second_card))
+  {
+    Config::SetBaseOrCurrent(Config::MAIN_SLOT_B, second_card ? EXIDeviceType::MemoryCardFolder :
+                                                                EXIDeviceType::None);
+    Config::Save();
+
+    // On: put in right away. Off: stays in until the game closes, so a save is never cut off.
+    auto& system = Core::System::GetInstance();
+    if (second_card && Core::IsRunning(system))
+    {
+      auto& exi = system.GetExpansionInterface();
+      const auto* device = exi.GetDevice(Slot::B);
+      if (!device || device->m_device_type == EXIDeviceType::None)
+        exi.ChangeDevice(Slot::B, EXIDeviceType::MemoryCardFolder, CoreTiming::FromThread::NON_CPU);
+    }
+  }
+  ImGui::EndDisabled();
+  ImGui::TextWrapped("%s", GvT("Gives GameCube games a second memory card with its own saves. Turned on, it works right away. Turned off, it is removed the next time a game starts, and its saves are kept."));
+}
+
 void CreateGameCubeTab(UIState* state)
 {
+  if (ImGui::CollapsingHeader(GvT("Memory Cards"), ImGuiTreeNodeFlags_DefaultOpen))
+    CreateSecondMemoryCardOption();
+
   if (ImGui::CollapsingHeader(GvT("IPL Settings")))
   {
     const char* language_items[] = {"English", "German", "French", "Spanish", "Italian", "Dutch"};
