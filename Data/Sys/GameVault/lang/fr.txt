@@ -6,6 +6,7 @@ Save States	Sauvegardes d'État
 Warning: Savestates can be buggy with Dual Core enabled, do not rely on them or you may risk losing progress.	Attention : les sauvegardes d'état peuvent poser problème avec le Dual Core activé. Ne comptez pas dessus, vous risquez de perdre votre progression.
 Port %d - %s	Emplacement %d - %s
 Options	Options
+AI Enhance	Amélioration IA
 Achievements	Succès
 Achievement List	Liste des Succès
 Leaderboards	Classements
@@ -15,6 +16,38 @@ Unlocked	Débloqué
 Locked	Verrouillé
 Netplay	Jeu en Réseau
 You are not currently in any Netplay lobby.	Vous n'êtes dans aucun salon de jeu en réseau.
+AI Enhance: {} Textures	Amélioration IA : {} Textures
+AI Enhance Speed Test: Passed	Test de Vitesse IA : Réussi
+AI Enhance Speed Test: Slower Than Normal	Test de Vitesse IA : Plus Lent que la Normale
+AI Enhance Speed Test: Keep Playing, About 50 Seconds	Test de Vitesse IA : Continuez à Jouer, Environ 50 Secondes
+Graphics	Graphismes
+AI Model	Modèle IA
+Speed	Vitesse
+Compression	Compression
+Storage	Stockage
+AI Enhance works with GameCube and Wii discs.	L'Amélioration IA fonctionne avec les disques GameCube et Wii.
+Enhance This Game	Améliorer ce Jeu
+An AI on your console redraws this game's textures four times larger. Play as usual: new textures are enhanced the next time the game starts.	Une IA sur votre console redessine les textures de ce jeu en quatre fois plus grand. Jouez normalement : les nouvelles textures sont améliorées au prochain démarrage du jeu.
+Enhanced Textures: {} ({} MB)	Textures Améliorées : {} ({} Mo)
+Waiting for the Next Start: {}	En Attente du Prochain Démarrage : {}
+Speed Test:	Test de Vitesse :
+Passed	Réussi
+Slower Than Normal	Plus Lent que la Normale
+Show Original Textures	Afficher les Textures d'Origine
+Run Tests	Lancer les Tests
+Testing Speed...	Test de Vitesse...
+Finishes the Next Time This Game Starts	Se Termine au Prochain Démarrage de ce Jeu
+Press Again to Delete	Appuyez Encore pour Supprimer
+Delete Enhanced Textures	Supprimer les Textures Améliorées
+AI model: Real-ESRGAN by Xintao Wang and contributors (BSD 3-Clause)	Modèle IA : Real-ESRGAN, par Xintao Wang et ses contributeurs (BSD 3-Clause)
+Failed	Échoué
+Self-Test: {} of {} Passed	Autotest : {} sur {} Réussis
+Press A to Play	Appuyez sur A pour Jouer
+Testing Your Console	Test de Votre Console
+Enhancing Textures: {} of {}	Amélioration des Textures : {} sur {}
+About {} Seconds Left	Encore {} Secondes Environ
+About {} Minutes Left	Encore {} Minutes Environ
+Press B to Skip and Continue Next Time	Appuyez sur B pour Passer et Continuer la Prochaine Fois
 Dual Core	Double cœur (Dual Core)
 Synchronize GPU Thread	Synchroniser le Thread GPU
 Enable Cheats	Activer les Cheats
@@ -281,7 +314,6 @@ Username	Nom d'utilisateur
 Edit Username	Modifier le Nom d'Utilisateur
 Password	Mot de passe
 Edit Password	Modifier le Mot de Passe
-Log In	Connexion
 %u points	%u points
 Log Out	Déconnexion
 Unlocked %u/%u achievements worth %u/%u points	%u/%u succès débloqués, pour %u/%u points
@@ -301,7 +333,6 @@ Enable Progress Notifications	Activer les Notifications de Progression
 Enable progress notifications on achievements.\n\nDisplays a brief popup message whenever the player makes progress on an achievement that tracks an accumulated value, such as 60 out of 120 stars.	Active les notifications de progression des succès.\n\nAffiche un court message à chaque progrès sur un succès qui compte un total, comme 60 étoiles sur 120.
 RetroAchievements support is not enabled in this build.	La prise en charge de RetroAchievements n'est pas active dans cette version.
 Interface	Interface
-Graphics	Graphismes
 Audio	Audio
 Controls	Commandes
 Paths	Dossiers

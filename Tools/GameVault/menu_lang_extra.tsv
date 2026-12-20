@@ -197,3 +197,36 @@ Controls	Controles	Controles	Commandes	Steuerung	Controlli
 Press any button/input to bind '%s'...	Aperte qualquer botão para definir '%s'...	Pulsa cualquier botón para asignar '%s'...	Appuyez sur un bouton pour assigner '%s'...	Drücke eine Taste, um '%s' zuzuweisen...	Premi un pulsante per assegnare '%s'...
 MotionPlus	MotionPlus	MotionPlus	MotionPlus	MotionPlus	MotionPlus
 Attached Extension	Acessório Conectado	Accesorio Conectado	Extension Branchée	Angeschlossene Erweiterung	Accessorio Collegato
+AI Enhance	IA Melhorada	Mejora con IA	Amélioration IA	KI-Verbesserung	Miglioramento IA
+AI Enhance works with GameCube and Wii discs.	A IA Melhorada funciona com discos de GameCube e Wii.	La Mejora con IA funciona con discos de GameCube y Wii.	L'Amélioration IA fonctionne avec les disques GameCube et Wii.	Die KI-Verbesserung funktioniert mit GameCube- und Wii-Discs.	Il Miglioramento IA funziona con i dischi GameCube e Wii.
+Enhance This Game	Melhorar Este Jogo	Mejorar Este Juego	Améliorer ce Jeu	Dieses Spiel Verbessern	Migliora Questo Gioco
+An AI on your console redraws this game's textures four times larger. Play as usual: new textures are enhanced the next time the game starts.	Uma IA no seu console redesenha as texturas deste jogo quatro vezes maiores. Jogue normalmente: as texturas novas são melhoradas na próxima vez que o jogo iniciar.	Una IA en tu consola redibuja las texturas de este juego cuatro veces más grandes. Juega como siempre: las texturas nuevas se mejoran la próxima vez que inicies el juego.	Une IA sur votre console redessine les textures de ce jeu en quatre fois plus grand. Jouez normalement : les nouvelles textures sont améliorées au prochain démarrage du jeu.	Eine KI auf deiner Konsole zeichnet die Texturen dieses Spiels viermal größer neu. Spiel wie gewohnt: Neue Texturen werden beim nächsten Start des Spiels verbessert.	Un'IA sulla tua console ridisegna le texture di questo gioco quattro volte più grandi. Gioca come sempre: le nuove texture vengono migliorate al prossimo avvio del gioco.
+Enhanced Textures: {} ({} MB)	Texturas Melhoradas: {} ({} MB)	Texturas Mejoradas: {} ({} MB)	Textures Améliorées : {} ({} Mo)	Verbesserte Texturen: {} ({} MB)	Texture Migliorate: {} ({} MB)
+Waiting for the Next Start: {}	Esperando o Próximo Início: {}	En Espera del Próximo Inicio: {}	En Attente du Prochain Démarrage : {}	Warten auf den Nächsten Start: {}	In Attesa del Prossimo Avvio: {}
+Speed Test:	Teste de Velocidade:	Prueba de Velocidad:	Test de Vitesse :	Geschwindigkeitstest:	Test di Velocità:
+Passed	Aprovado	Superada	Réussi	Bestanden	Superato
+Failed	Falhou	Fallida	Échoué	Fehlgeschlagen	Fallito
+Slower Than Normal	Mais Lento que o Normal	Más Lento de lo Normal	Plus Lent que la Normale	Langsamer als Normal	Più Lento del Normale
+Show Original Textures	Mostrar Texturas Originais	Mostrar Texturas Originales	Afficher les Textures d'Origine	Originaltexturen Zeigen	Mostra Texture Originali
+Run Tests	Executar Testes	Ejecutar Pruebas	Lancer les Tests	Tests Starten	Esegui Test
+Testing Speed...	Testando a Velocidade...	Probando la Velocidad...	Test de Vitesse...	Geschwindigkeit Wird Getestet...	Test di Velocità in Corso...
+Finishes the Next Time This Game Starts	Termina na Próxima Vez que Este Jogo Iniciar	Termina la Próxima Vez que Inicies Este Juego	Se Termine au Prochain Démarrage de ce Jeu	Wird beim Nächsten Start Dieses Spiels Beendet	Termina al Prossimo Avvio di Questo Gioco
+Press Again to Delete	Pressione de Novo para Excluir	Pulsa Otra Vez para Borrar	Appuyez Encore pour Supprimer	Zum Löschen Erneut Drücken	Premi di Nuovo per Eliminare
+Delete Enhanced Textures	Excluir Texturas Melhoradas	Borrar Texturas Mejoradas	Supprimer les Textures Améliorées	Verbesserte Texturen Löschen	Elimina Texture Migliorate
+AI model: Real-ESRGAN by Xintao Wang and contributors (BSD 3-Clause)	Modelo de IA: Real-ESRGAN, de Xintao Wang e colaboradores (BSD 3-Clause)	Modelo de IA: Real-ESRGAN, de Xintao Wang y colaboradores (BSD 3-Clause)	Modèle IA : Real-ESRGAN, par Xintao Wang et ses contributeurs (BSD 3-Clause)	KI-Modell: Real-ESRGAN von Xintao Wang und Mitwirkenden (BSD 3-Clause)	Modello IA: Real-ESRGAN di Xintao Wang e collaboratori (BSD 3-Clause)
+Self-Test: {} of {} Passed	Autoteste: {} de {} Aprovados	Autoprueba: {} de {} Superadas	Autotest : {} sur {} Réussis	Selbsttest: {} von {} Bestanden	Autotest: {} di {} Superati
+Press A to Play	Pressione A para Jogar	Pulsa A para Jugar	Appuyez sur A pour Jouer	Zum Spielen A Drücken	Premi A per Giocare
+Testing Your Console	Testando o Seu Console	Probando Tu Consola	Test de Votre Console	Deine Konsole Wird Getestet	Test della Tua Console
+Enhancing Textures: {} of {}	Melhorando Texturas: {} de {}	Mejorando Texturas: {} de {}	Amélioration des Textures : {} sur {}	Texturen Werden Verbessert: {} von {}	Miglioramento delle Texture: {} di {}
+About {} Seconds Left	Faltam Cerca de {} Segundos	Faltan Unos {} Segundos	Encore {} Secondes Environ	Noch Etwa {} Sekunden	Circa {} Secondi Rimasti
+About {} Minutes Left	Faltam Cerca de {} Minutos	Faltan Unos {} Minutos	Encore {} Minutes Environ	Noch Etwa {} Minuten	Circa {} Minuti Rimasti
+Press B to Skip and Continue Next Time	Pressione B para Pular e Continuar na Próxima Vez	Pulsa B para Saltar y Continuar la Próxima Vez	Appuyez sur B pour Passer et Continuer la Prochaine Fois	B Drücken zum Überspringen, Weiter beim Nächsten Mal	Premi B per Saltare e Continuare la Prossima Volta
+Graphics	Gráficos	Gráficos	Graphismes	Grafik	Grafica
+AI Model	Modelo de IA	Modelo de IA	Modèle IA	KI-Modell	Modello IA
+Speed	Velocidade	Velocidad	Vitesse	Tempo	Velocità
+Compression	Compressão	Compresión	Compression	Kompression	Compressione
+Storage	Armazenamento	Almacenamiento	Stockage	Speicher	Archiviazione
+AI Enhance: {} Textures	IA Melhorada: {} Texturas	Mejora con IA: {} Texturas	Amélioration IA : {} Textures	KI-Verbesserung: {} Texturen	Miglioramento IA: {} Texture
+AI Enhance Speed Test: Keep Playing, About 50 Seconds	Teste de Velocidade da IA: Continue Jogando, Cerca de 50 Segundos	Prueba de Velocidad de la IA: Sigue Jugando, Unos 50 Segundos	Test de Vitesse IA : Continuez à Jouer, Environ 50 Secondes	KI-Geschwindigkeitstest: Spiel Weiter, Etwa 50 Sekunden	Test di Velocità IA: Continua a Giocare, Circa 50 Secondi
+AI Enhance Speed Test: Passed	Teste de Velocidade da IA: Aprovado	Prueba de Velocidad de la IA: Superada	Test de Vitesse IA : Réussi	KI-Geschwindigkeitstest: Bestanden	Test di Velocità IA: Superato
+AI Enhance Speed Test: Slower Than Normal	Teste de Velocidade da IA: Mais Lento que o Normal	Prueba de Velocidad de la IA: Más Lento de lo Normal	Test de Vitesse IA : Plus Lent que la Normale	KI-Geschwindigkeitstest: Langsamer als Normal	Test di Velocità IA: Più Lento del Normale

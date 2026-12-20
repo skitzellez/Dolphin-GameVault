@@ -14,6 +14,7 @@
 
 #include <fmt/format.h>
 #include <imgui.h>
+#include "UICommon/ImGuiMenu/GvEnhanceMenu.h"
 #include "UICommon/ImGuiMenu/GvLang.h"
 
 #include "UICommon/ImGuiMenu/ImGuiFrontend.h"
@@ -246,6 +247,11 @@ void ClearMessages()
 
 // test switch (DolphinWinRT menu-test.txt): the tab to show when the menu opens by itself
 static std::string s_gv_select_tab;
+bool GvMenuOpen()
+{
+  return s_show_menu;
+}
+
 void GvSelectMenuTab(const std::string& tab)
 {
   s_gv_select_tab = tab;
@@ -407,6 +413,12 @@ void DrawInGameMenu()
       if (ImGui::BeginTabItem(GvT("Options"), nullptr, GvTabFlags("Options")))
       {
         ImGuiFrontend::DrawSettingsMenu(&s_setting_state, frame_scale);
+        ImGui::EndTabItem();
+      }
+
+      if (ImGui::BeginTabItem(GvT("AI Enhance"), nullptr, GvTabFlags("AI Enhance")))
+      {
+        GvEnhance::DrawTab();
         ImGui::EndTabItem();
       }
 

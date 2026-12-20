@@ -267,6 +267,7 @@ struct VideoConfig final
   bool bDumpMipmapTextures = false;
   bool bDumpBaseTextures = false;
   bool bHiresTextures = false;
+  bool bPlayerHiresTextures = false;  // the player's own choice; AI Enhance (GvEnhance/Feature.h) needs the one above too
   bool bCacheHiresTextures = false;
   bool bDumpEFBTarget = false;
   bool bDumpXFBTarget = false;

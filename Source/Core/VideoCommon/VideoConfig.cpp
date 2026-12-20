@@ -1,6 +1,8 @@
 // Copyright 2008 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include "VideoCommon/HiresTextures.h"
+#include "VideoCommon/GvEnhance/Feature.h"
 #include "VideoCommon/VideoConfig.h"
 
 #include <algorithm>
@@ -112,7 +114,8 @@ void VideoConfig::Refresh()
   bDumpTextures = Config::Get(Config::GFX_DUMP_TEXTURES);
   bDumpMipmapTextures = Config::Get(Config::GFX_DUMP_MIP_TEXTURES);
   bDumpBaseTextures = Config::Get(Config::GFX_DUMP_BASE_TEXTURES);
-  bHiresTextures = Config::Get(Config::GFX_HIRES_TEXTURES);
+  bPlayerHiresTextures = Config::Get(Config::GFX_HIRES_TEXTURES);
+  bHiresTextures = bPlayerHiresTextures || GvEnhance::PackOn();
   bCacheHiresTextures = Config::Get(Config::GFX_CACHE_HIRES_TEXTURES);
   bDumpEFBTarget = Config::Get(Config::GFX_DUMP_EFB_TARGET);
   bDumpXFBTarget = Config::Get(Config::GFX_DUMP_XFB_TARGET);
@@ -293,6 +296,12 @@ void CheckForConfigChanges()
   const auto old_post_processing_shader = g_ActiveConfig.sPostProcessingShader;
   const auto old_hdr = g_ActiveConfig.bHDR;
 
+  // Game Vault AI Enhance: switched on or off, or between the game's own textures and the enhanced ones
+  const bool gv_refresh = GvEnhance::TakeRefresh();
+  // (only this one value: a full Refresh() here would bring back values VerifyValidity() had corrected)
+  if (gv_refresh)
+    g_Config.bHiresTextures = g_Config.bPlayerHiresTextures || GvEnhance::PackOn();
+
   UpdateActiveConfig();
   FreeLook::UpdateActiveConfig();
   g_vertex_manager->OnConfigChange();
@@ -313,6 +322,11 @@ void CheckForConfigChanges()
 
   // Update texture cache settings with any changed options.
   g_texture_cache->OnConfigChanged(g_ActiveConfig);
+  if (gv_refresh)
+  {
+    HiresTexture::GvPackChanged();
+    g_texture_cache->Invalidate();
+  }
 
   // EFB tile cache doesn't need to notify the backend.
   if (old_efb_access_tile_size != g_ActiveConfig.iEFBAccessTileSize)

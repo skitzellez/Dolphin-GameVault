@@ -56,4 +56,5 @@ void SetObscuredPixelsLeft(int width);
 void SetObscuredPixelsTop(int height);
 void ToggleShowSettings();
 void GvSelectMenuTab(const std::string& tab);
+bool GvMenuOpen();
 }  // namespace OSD

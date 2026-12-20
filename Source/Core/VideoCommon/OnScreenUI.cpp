@@ -27,6 +27,7 @@
 #include "VideoCommon/FramebufferShaderGen.h"
 #include "VideoCommon/NetPlayChatUI.h"
 #include "VideoCommon/NetPlayGolfUI.h"
+#include "VideoCommon/GvEnhance/Feature.h"
 #include "VideoCommon/OnScreenDisplay.h"
 #include "VideoCommon/PerformanceMetrics.h"
 #include "VideoCommon/Present.h"
@@ -88,6 +89,11 @@ bool OnScreenUI::Initialize(u32 width, u32 height, float scale)
     io.Fonts->AddFontFromFileTTF("Sys/Resources/Roboto-Regular.ttf", 13, 0);
     io.Fonts->AddFontFromFileTTF("Sys/Resources/NotoSansJP-Regular.ttf", 13, &config,
                                  io.Fonts->GetGlyphRangesJapanese());
+    if (GvEnhance::g_screen_only)  // the AI Enhance progress screen: fonts 1 and 2, for text and title
+    {
+      io.Fonts->AddFontFromFileTTF("Sys/Resources/Roboto-Regular.ttf", 34, 0);
+      io.Fonts->AddFontFromFileTTF("Sys/Resources/Roboto-Regular.ttf", 64, 0);
+    }
 
     u8* font_tex_pixels;
     int font_tex_width, font_tex_height;
@@ -309,7 +315,9 @@ void OnScreenUI::DrawImGui()
 
   // Set up common state for drawing.
   g_gfx->SetPipeline(m_imgui_pipeline.get());
-  g_gfx->SetSamplerState(0, RenderState::GetPointSamplerState());
+  // smooth letters on the AI Enhance progress screen, the only one with more than one font
+  g_gfx->SetSamplerState(0, ImGui::GetIO().Fonts->Fonts.Size > 1 ? RenderState::GetLinearSamplerState() :
+                                                                   RenderState::GetPointSamplerState());
   g_vertex_manager->UploadUtilityUniforms(&ubo, sizeof(ubo));
 
   for (int i = 0; i < draw_data->CmdListsCount; i++)

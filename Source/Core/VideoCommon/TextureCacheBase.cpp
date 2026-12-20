@@ -43,6 +43,7 @@
 #include "VideoCommon/BPMemory.h"
 #include "VideoCommon/FramebufferManager.h"
 #include "VideoCommon/GraphicsModSystem/Runtime/FBInfo.h"
+#include "VideoCommon/GvEnhance/Feature.h"
 #include "VideoCommon/GraphicsModSystem/Runtime/GraphicsModActionData.h"
 #include "VideoCommon/GraphicsModSystem/Runtime/GraphicsModManager.h"
 #include "VideoCommon/OpcodeDecoding.h"
@@ -1663,7 +1664,7 @@ RcTcacheEntry TextureCacheBase::CreateTextureEntry(
     // there's no conversion between formats. In the future this could be extended with a separate
     // shader, however.
     const bool decode_on_gpu =
-        g_ActiveConfig.UseGPUTextureDecoding() &&
+        g_ActiveConfig.UseGPUTextureDecoding() && !GvEnhance::On() &&  // it needs the pixels here
         !(texture_info.IsFromTmem() && texture_info.GetTextureFormat() == TextureFormat::RGBA8);
 
     ArbitraryMipmapDetector arbitrary_mip_detector;
@@ -1750,6 +1751,13 @@ RcTcacheEntry TextureCacheBase::CreateTextureEntry(
     }
 
     entry->has_arbitrary_mips = arbitrary_mip_detector.HasArbitraryMipmaps(dst_buffer);
+
+    // Game Vault AI Enhance: the decoded first level is still at the start of m_temp
+    if (!decode_on_gpu && !skip_texture_dump && !entry->has_arbitrary_mips &&
+        GvEnhance::WantsCapture(width, height, static_cast<u32>(texture_info.GetTextureFormat())))
+    {
+      GvEnhance::Capture(texture_info.CalculateTextureName().GetFullName(), m_temp, width, height, expanded_width);
+    }
 
     if (g_ActiveConfig.bDumpTextures && !skip_texture_dump && texLevels > 0)
     {

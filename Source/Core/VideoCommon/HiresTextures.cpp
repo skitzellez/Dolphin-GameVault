@@ -10,6 +10,7 @@
 #include <string_view>
 #include <thread>
 #include <unordered_map>
+#include <unordered_set>
 #include <utility>
 #include <vector>
 #include <xxhash.h>
@@ -24,8 +25,10 @@
 #include "Core/Config/GraphicsSettings.h"
 #include "Core/ConfigManager.h"
 #include "Core/System.h"
+#include "UICommon/ImGuiMenu/GvLang.h"
 #include "VideoCommon/Assets/CustomAsset.h"
 #include "VideoCommon/Assets/DirectFilesystemAssetLibrary.h"
+#include "VideoCommon/GvEnhance/Feature.h"
 #include "VideoCommon/OnScreenDisplay.h"
 #include "VideoCommon/VideoConfig.h"
 
@@ -35,6 +38,10 @@ static std::unordered_map<std::string, std::shared_ptr<HiresTexture>> s_hires_te
 static std::unordered_map<std::string, bool> s_hires_texture_id_to_arbmipmap;
 
 static auto s_file_library = std::make_shared<VideoCommon::DirectFilesystemAssetLibrary>();
+
+// Game Vault AI Enhance: the pack in use ("" = none) and which of the names below are its own
+static std::string s_gv_pack;
+static std::unordered_set<std::string> s_gv_names;
 
 namespace
 {
@@ -90,12 +97,24 @@ void HiresTexture::Update()
   }
 
   const std::string& game_id = SConfig::GetInstance().GetGameID();
-  const std::set<std::string> texture_directories =
-      GetTextureDirectoriesWithGameId(File::GetUserPath(D_HIRESTEXTURES_IDX), game_id);
+  // Game Vault AI Enhance: its pack comes after the player's own ones, which win where both have a texture. Their own
+  // packs stay out when they have Load Custom Textures off.
+  std::vector<std::string> texture_directories;
+  if (g_ActiveConfig.bPlayerHiresTextures)
+  {
+    const std::set<std::string> own =
+        GetTextureDirectoriesWithGameId(File::GetUserPath(D_HIRESTEXTURES_IDX), game_id);
+    texture_directories.assign(own.begin(), own.end());
+  }
+  s_gv_pack = GvEnhance::PackOn() ? GvEnhance::PackFolder() : "";
+  if (!s_gv_pack.empty())
+    texture_directories.push_back(s_gv_pack);
   const std::vector<std::string> extensions{".png", ".dds"};
 
   for (const auto& texture_directory : texture_directories)
   {
+    const bool gv_pack = texture_directory == s_gv_pack;
+    const bool prefetch = gv_pack ? GvEnhance::Prefetch() : g_ActiveConfig.bCacheHiresTextures;
     // Watch this directory for any texture reloads
     s_file_library->Watch(texture_directory);
 
@@ -128,7 +147,10 @@ void HiresTexture::Update()
           s_file_library->SetAssetIDMapData(filename, std::map<std::string, std::filesystem::path>{
                                                           {"texture", StringToPath(path)}});
 
-          if (g_ActiveConfig.bCacheHiresTextures)
+          if (gv_pack)
+            s_gv_names.insert(filename);
+
+          if (prefetch)
           {
             auto hires_texture =
                 std::make_shared<HiresTexture>(has_arbitrary_mipmaps, std::move(filename));
@@ -139,14 +161,18 @@ void HiresTexture::Update()
       }
     }
 
-    if (failed_insert)
+    if (failed_insert && !gv_pack)
     {
       ERROR_LOG_FMT(VIDEO, "One or more textures at path '{}' were already inserted",
                     texture_directory);
     }
   }
 
-  if (g_ActiveConfig.bCacheHiresTextures)
+  if (!g_ActiveConfig.bPlayerHiresTextures)
+  {
+    OSD::AddMessage(fmt::format(fmt::runtime(GvT("AI Enhance: {} Textures")), s_gv_names.size()), 3000);
+  }
+  else if (g_ActiveConfig.bCacheHiresTextures)
   {
     OSD::AddMessage(fmt::format("Loading '{}' custom textures", s_hires_texture_cache.size()),
                     10000);
@@ -158,8 +184,18 @@ void HiresTexture::Update()
   }
 }
 
+void HiresTexture::GvPackChanged()
+{
+  if (s_gv_pack == (GvEnhance::PackOn() ? GvEnhance::PackFolder() : ""))
+    return;
+  Clear();
+  Update();
+}
+
 void HiresTexture::Clear()
 {
+  s_gv_pack.clear();
+  s_gv_names.clear();
   s_hires_texture_cache.clear();
   s_hires_texture_id_to_arbmipmap.clear();
   s_file_library = std::make_shared<VideoCommon::DirectFilesystemAssetLibrary>();
@@ -170,6 +206,13 @@ std::shared_ptr<HiresTexture> HiresTexture::Search(const TextureInfo& texture_in
   auto [base_filename, has_arb_mipmaps] = GetNameArbPair(texture_info);
   if (base_filename == "")
     return nullptr;
+
+  if (GvEnhance::PackOn() && s_gv_names.count(base_filename))
+  {
+    if (GvEnhance::ShowingOriginal())
+      return nullptr;
+    GvEnhance::CountUsed();
+  }
 
   if (auto iter = s_hires_texture_cache.find(base_filename); iter != s_hires_texture_cache.end())
   {
