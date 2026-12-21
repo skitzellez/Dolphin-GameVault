@@ -2749,11 +2749,17 @@ void CreatePropertiesGameConfigTab(UIState* state)
   ImGui::Text("Game-specific configuration for: %s", game_id.c_str());
   ImGui::Separator();
 
+  // Game Vault (12-21): this game's own settings. Before, the layer was made once for the first game opened, and the
+  // boxes changed the settings of every game (SetBaseOrCurrent + Config::Save); now each game has its own, saved to
+  // its own User/GameSettings/<id>.ini by Save Game Config.
   static std::unique_ptr<Config::Layer> game_config_layer;
-  if (!game_config_layer)
+  static std::string game_config_for;
+  const std::string config_key = game_id + "r" + std::to_string(revision);
+  if (!game_config_layer || game_config_for != config_key)
   {
     game_config_layer = std::make_unique<Config::Layer>(
         ConfigLoaders::GenerateLocalGameConfigLoader(game_id, revision));
+    game_config_for = config_key;
   }
 
   if (ImGui::CollapsingHeader("Core Settings", ImGuiTreeNodeFlags_DefaultOpen))
@@ -2761,39 +2767,39 @@ void CreatePropertiesGameConfigTab(UIState* state)
     bool use_jit = game_config_layer->Get(Config::MAIN_CPU_CORE) == PowerPC::CPUCore::JIT64;
     if (ImGui::Checkbox("Enable JIT (recommended)", &use_jit))
     {
-      Config::SetBaseOrCurrent(Config::MAIN_CPU_CORE, 
+      game_config_layer->Set(Config::MAIN_CPU_CORE, 
                               use_jit ? PowerPC::CPUCore::JIT64 : PowerPC::CPUCore::Interpreter);
     }
 
     bool dual_core = game_config_layer->Get(Config::MAIN_CPU_THREAD);
     if (ImGui::Checkbox("Enable Dual Core (speedup)", &dual_core))
     {
-      Config::SetBaseOrCurrent(Config::MAIN_CPU_THREAD, dual_core);
+      game_config_layer->Set(Config::MAIN_CPU_THREAD, dual_core);
     }
 
     bool mmu = game_config_layer->Get(Config::MAIN_MMU);
     if (ImGui::Checkbox("Enable MMU (required for some games)", &mmu))
     {
-      Config::SetBaseOrCurrent(Config::MAIN_MMU, mmu);
+      game_config_layer->Set(Config::MAIN_MMU, mmu);
     }
 
     bool sync_gpu = game_config_layer->Get(Config::MAIN_SYNC_GPU);
     if (ImGui::Checkbox("Synchronize GPU Thread", &sync_gpu))
     {
-      Config::SetBaseOrCurrent(Config::MAIN_SYNC_GPU, sync_gpu);
+      game_config_layer->Set(Config::MAIN_SYNC_GPU, sync_gpu);
     }
 
     int cpu_clock_override = static_cast<int>(game_config_layer->Get(Config::MAIN_OVERCLOCK) * 100.0f);
     if (ImGui::SliderInt("CPU Clock Override %%", &cpu_clock_override, 1, 300))
     {
-      Config::SetBaseOrCurrent(Config::MAIN_OVERCLOCK, cpu_clock_override / 100.0f);
-      Config::SetBaseOrCurrent(Config::MAIN_OVERCLOCK_ENABLE, cpu_clock_override != 100);
+      game_config_layer->Set(Config::MAIN_OVERCLOCK, cpu_clock_override / 100.0f);
+      game_config_layer->Set(Config::MAIN_OVERCLOCK_ENABLE, cpu_clock_override != 100);
     }
     ImGui::SameLine();
     if (ImGui::Button("Reset##cpu"))
     {
-      Config::SetBaseOrCurrent(Config::MAIN_OVERCLOCK, 1.0f);
-      Config::SetBaseOrCurrent(Config::MAIN_OVERCLOCK_ENABLE, false);
+      game_config_layer->Set(Config::MAIN_OVERCLOCK, 1.0f);
+      game_config_layer->Set(Config::MAIN_OVERCLOCK_ENABLE, false);
     }
   }
 
@@ -2802,13 +2808,13 @@ void CreatePropertiesGameConfigTab(UIState* state)
     bool use_dsp_hle = game_config_layer->Get(Config::MAIN_DSP_HLE);
     if (ImGui::Checkbox("DSP HLE Emulation (fast)", &use_dsp_hle))
     {
-      Config::SetBaseOrCurrent(Config::MAIN_DSP_HLE, use_dsp_hle);
+      game_config_layer->Set(Config::MAIN_DSP_HLE, use_dsp_hle);
     }
 
     int audio_latency = game_config_layer->Get(Config::MAIN_AUDIO_LATENCY);
     if (ImGui::SliderInt("Audio Latency", &audio_latency, 0, 300))
     {
-      Config::SetBaseOrCurrent(Config::MAIN_AUDIO_LATENCY, audio_latency);
+      game_config_layer->Set(Config::MAIN_AUDIO_LATENCY, audio_latency);
     }
   }
 
@@ -2817,21 +2823,72 @@ void CreatePropertiesGameConfigTab(UIState* state)
     bool fprf = game_config_layer->Get(Config::MAIN_FPRF);
     if (ImGui::Checkbox("Enable FPRF", &fprf))
     {
-      Config::SetBaseOrCurrent(Config::MAIN_FPRF, fprf);
+      game_config_layer->Set(Config::MAIN_FPRF, fprf);
     }
 
     bool accurate_nans = game_config_layer->Get(Config::MAIN_ACCURATE_NANS);
     if (ImGui::Checkbox("Accurate NaN Handling", &accurate_nans))
     {
-      Config::SetBaseOrCurrent(Config::MAIN_ACCURATE_NANS, accurate_nans);
+      game_config_layer->Set(Config::MAIN_ACCURATE_NANS, accurate_nans);
     }
+  }
+
+  // Game Vault (12-21, Primadonna): the Wii Remote layout this game starts with ([Controls] WiimoteProfile1 in its
+  // own ini, read by InputConfig::LoadConfig at the game's start). Dolphin reads per-game profiles from the user's
+  // Profiles/Wiimote only, so a shipped one (Sys/Profiles/Wiimote) is copied there when picked.
+  const DiscIO::Platform platform = state->propertiesGame->GetPlatform();
+  if ((platform == DiscIO::Platform::WiiDisc || platform == DiscIO::Platform::WiiWAD) &&
+      ImGui::CollapsingHeader("Wii Remote Layout", ImGuiTreeNodeFlags_DefaultOpen))
+  {
+    const std::string user_dir = File::GetUserPath(D_CONFIG_IDX) + PROFILES_DIR + "Wiimote/";
+    const std::string sys_dir = File::GetSysDirectory() + PROFILES_DIR + "Wiimote/";
+    std::vector<std::string> names;
+    for (const std::string& dir : {sys_dir, user_dir})
+      for (const auto& filename : Common::DoFileSearch({dir}, {".ini"}))
+      {
+        std::string basename;
+        SplitPath(filename, nullptr, &basename, nullptr);
+        if (!basename.empty() && std::find(names.begin(), names.end(), basename) == names.end())
+          names.push_back(basename);
+      }
+    const std::string ini_path = File::GetUserPath(D_GAMESETTINGS_IDX) + game_id + ".ini";
+    Common::IniFile game_ini;
+    game_ini.Load(ini_path, true);
+    std::string chosen;
+    game_ini.GetOrCreateSection("Controls")->Get("WiimoteProfile1", &chosen);
+    const std::string shown = chosen.empty() ? std::string("Same As All Games") : chosen;
+    if (ImGui::BeginCombo("Player 1", shown.c_str()))
+    {
+      std::string pick;
+      bool picked = false;
+      if (ImGui::Selectable("Same As All Games", chosen.empty()))
+        picked = true;
+      for (const std::string& n : names)
+        if (ImGui::Selectable(n.c_str(), n == chosen))
+          pick = n, picked = true;
+      ImGui::EndCombo();
+      if (picked && pick != chosen)
+      {
+        if (!pick.empty() && !File::Exists(user_dir + pick + ".ini") && File::Exists(sys_dir + pick + ".ini"))
+        {
+          File::CreateFullPath(user_dir);
+          File::Copy(sys_dir + pick + ".ini", user_dir + pick + ".ini");
+        }
+        if (pick.empty())
+          game_ini.DeleteKey("Controls", "WiimoteProfile1");
+        else
+          game_ini.GetOrCreateSection("Controls")->Set("WiimoteProfile1", pick);
+        game_ini.Save(ini_path);
+      }
+    }
+    ImGui::TextWrapped("Used from the next time this game starts.");
   }
 
   ImGui::Separator();
   if (PrimaryButton("Save Game Config"))
   {
-    std::string ini_path = File::GetUserPath(D_GAMESETTINGS_IDX) + game_id + ".ini";
-    Config::Save();
+    game_config_layer->Save();   // this game's ini only (INIGameConfigLayerLoader::Save keeps its other lines)
+    Config::OnConfigChanged();
     ImGui::OpenPopup("Config Saved");
   }
   ImGui::SameLine();
@@ -2860,6 +2917,7 @@ void CreatePropertiesGameConfigTab(UIState* state)
         File::Delete(ini_path);
         Config::OnConfigChanged();
       }
+      game_config_layer.reset();   // read again from the files left
       ImGui::CloseCurrentPopup();
     }
     ImGui::SameLine();
