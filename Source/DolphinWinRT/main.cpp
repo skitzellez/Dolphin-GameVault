@@ -38,6 +38,7 @@
 #include "UICommon/ImGuiMenu/ImGuiNetplay.h"
 #include "UICommon/ImGuiMenu/WinRTKeyboard.h"
 #include "UICommon/UICommon.h"
+#include "VideoCommon/VideoBackendBase.h"
 
 #include "VideoCommon/GvEnhance/Feature.h"
 #include "VideoCommon/PerformanceMetrics.h"
@@ -703,6 +704,14 @@ struct App : implements<App, IFrameworkViewSource, IFrameworkView>
       {
         auto& system = Core::System::GetInstance();
 
+        if (VideoBackendBase::s_gv_start_failed)
+        {
+          GvLog("the graphics did not start: leaving");
+          if (m_launchOnExit.empty())
+            std::_Exit(0);
+          break;
+        }
+
         if (g_shutdown_requested.TestAndClear())
         {
           NOTICE_LOG_FMT(CORE, "Game Vault trace: shutdown requested");
@@ -1084,7 +1093,9 @@ struct App : implements<App, IFrameworkViewSource, IFrameworkView>
     // Game Vault: App type "App" (Dev Home) gives only 1 GB, and games run out of memory and close. Started by
     // Game Vault with that little: straight back to it with "from=lowmem-dolphin", which says on the TV
     // what to change.
+    // (128 MB is what an app still in the background has, on "Game" too: not a reason to leave, 12-23 reports.)
     if (std::wstring_view(m_launchOnExit).rfind(L"gamevault:", 0) == 0 &&
+        winrt::Windows::System::MemoryManager::AppMemoryUsageLimit() > (512ull << 20) &&
         winrt::Windows::System::MemoryManager::AppMemoryUsageLimit() < (2048ull << 20))
     {
       GvLog("app type: only " + std::to_string(winrt::Windows::System::MemoryManager::AppMemoryUsageLimit() >> 20) +

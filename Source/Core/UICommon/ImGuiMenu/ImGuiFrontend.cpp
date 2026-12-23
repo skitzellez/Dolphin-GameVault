@@ -920,7 +920,7 @@ ImGuiFrontend::ImGuiFrontend()
     g_video_backend->PrepareWindow(prepared_wsi);
 
     VideoBackendBase::PopulateBackendInfo(wsi);
-    if (!g_video_backend->Initialize(wsi))
+    if (!VideoBackendBase::GvInitializeWithRetry(wsi))
     {
       PanicAlertFmt("Failed to initialize video backend!");
       return;

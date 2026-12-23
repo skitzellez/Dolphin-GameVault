@@ -577,7 +577,7 @@ static void EmuThread(Core::System& system, std::unique_ptr<BootParameters> boot
   }};
   if (!g_video_backend->Initialized())
   {
-      if (!g_video_backend->Initialize(wsi))
+      if (!VideoBackendBase::GvInitializeWithRetry(wsi))
       {
         PanicAlertFmt("Failed to initialize video backend!");
         return;

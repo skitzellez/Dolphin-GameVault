@@ -5,7 +5,9 @@
 
 #include <string>
 
+#include "Common/CommonPaths.h"
 #include "Common/CommonTypes.h"
+#include "Common/FileUtil.h"
 #include "Common/StringUtil.h"
 
 #include "Core/ConfigManager.h"
@@ -142,6 +144,17 @@ bool VideoBackend::Initialize(const WindowSystemInfo& wsi)
   auto perf_query = std::make_unique<DX12::PerfQuery>();
   auto bounding_box = std::make_unique<DX12::D3D12BoundingBox>();
 
+  // Game Vault: a file gv_test_lost in the user folder takes the device away here, as the console does now and then,
+  // on as many tries as the file has bytes, so GvInitializeWithRetry can be tested on a console
+  static u64 lost = 0;
+  const std::string test_file = File::GetUserPath(D_USER_IDX) + "gv_test_lost";
+  if (File::Exists(test_file) && lost++ < File::GetSize(test_file))
+  {
+    ComPtr<ID3D12Device5> device5;
+    if (SUCCEEDED(g_dx_context->GetDevice()->QueryInterface(IID_PPV_ARGS(&device5))))
+      device5->RemoveDevice();
+  }
+
   return InitializeShared(std::move(gfx), std::move(vertex_manager), std::move(perf_query),
                           std::move(bounding_box));
 }
@@ -149,7 +162,9 @@ bool VideoBackend::Initialize(const WindowSystemInfo& wsi)
 void VideoBackend::Shutdown()
 {
   // Keep the debug runtime happy...
-  if (g_gfx)
+  // Game Vault: not on a device the console took away: nothing is left to finish there, and what the failed start had
+  // not made yet (the query heap) ended Dolphin here instead of letting it try again
+  if (g_gfx && SUCCEEDED(g_dx_context->GetDevice()->GetDeviceRemovedReason()))
     Gfx::GetInstance()->ExecuteCommandList(true);
 
   ShutdownShared();

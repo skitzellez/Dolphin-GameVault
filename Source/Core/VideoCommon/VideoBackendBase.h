@@ -3,6 +3,7 @@
 
 #pragma once
 
+#include <atomic>
 #include <memory>
 #include <optional>
 #include <string>
@@ -60,6 +61,12 @@ public:
 
   // Fills the backend_info fields with the capabilities of the selected backend/device.
   static void PopulateBackendInfo(const WindowSystemInfo& wsi);
+  // Game Vault: starts the graphics, up to three times. An Xbox now and then takes the graphics device away about 2 s
+  // into the start (22 of 1,400 starts in players' logs, D3D12 and D3D11 alike): the screen stayed black until the
+  // player closed Dolphin.
+  static bool GvInitializeWithRetry(const WindowSystemInfo& wsi);
+  // All three failed: the app's loop goes back to Game Vault instead of waiting at a black screen
+  static inline std::atomic<bool> s_gv_start_failed{false};
 
   // Wrapper function which pushes the event to the GPU thread.
   void DoState(PointerWrap& p);

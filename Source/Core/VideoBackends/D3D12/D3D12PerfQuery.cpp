@@ -155,6 +155,9 @@ void PerfQuery::ResolveQueries()
 
 void PerfQuery::ResolveQueries(u32 query_count)
 {
+  if (!query_count || !m_query_heap)
+    return;
+
   DEBUG_ASSERT(m_unresolved_queries >= query_count &&
                (m_query_resolve_pos + query_count) <= PERF_QUERY_BUFFER_SIZE);
 

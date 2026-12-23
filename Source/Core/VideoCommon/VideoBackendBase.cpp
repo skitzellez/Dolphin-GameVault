@@ -15,6 +15,7 @@
 #include "Common/CommonTypes.h"
 #include "Common/FileUtil.h"
 #include "Common/Logging/Log.h"
+#include "Common/Thread.h"
 
 #include "Core/Config/MainSettings.h"
 #include "Core/ConfigManager.h"
@@ -253,6 +254,43 @@ void VideoBackendBase::PopulateBackendInfo(const WindowSystemInfo& wsi)
   // We validate the config after initializing the backend info, as system-specific settings
   // such as anti-aliasing, or the selected adapter may be invalid, and should be checked.
   g_Config.VerifyValidity();
+}
+
+bool VideoBackendBase::GvInitializeWithRetry(const WindowSystemInfo& wsi)
+{
+  // The same graphics twice, then the other kind (D3D12 / D3D11). What worked is what stays in the settings: a lost
+  // D3D12 device writes D3D there (DX12Texture.cpp), and a console whose D3D11 failed too never got back out.
+  const std::string first = g_video_backend->GetName();
+  for (int i = 1;; i++)
+  {
+    if (g_video_backend->Initialize(wsi))
+    {
+      if (i > 1)
+      {
+        const std::string name = g_video_backend->GetName();
+        NOTICE_LOG_FMT(VIDEO, "Game Vault: the graphics started on try {} ({})", i, name);
+        Config::SetBase(Config::MAIN_GFX_BACKEND, name);
+        Config::Save();
+      }
+      return true;
+    }
+    ERROR_LOG_FMT(VIDEO, "Game Vault: the graphics did not start ({}, try {})", g_video_backend->GetName(), i);
+    if (i == 3)
+    {
+      // a fresh start of the app is what helps now, with the other graphics than the ones that failed last time
+      Config::SetBase(Config::MAIN_GFX_BACKEND, std::string(first == "D3D12" ? "D3D" : "D3D12"));
+      Config::Save();
+      s_gv_start_failed = true;
+      return false;
+    }
+    Common::SleepCurrentThread(i * 700);
+    // (PopulateBackendInfo does nothing while a game starts)
+    g_backend_info = {};
+    ActivateBackend(i == 1 ? first : first == "D3D12" ? "D3D" : "D3D12");
+    g_backend_info.DisplayName = g_video_backend->GetDisplayName();
+    g_video_backend->InitBackendInfo(wsi);
+    g_Config.VerifyValidity();
+  }
 }
 
 void VideoBackendBase::DoState(PointerWrap& p)
