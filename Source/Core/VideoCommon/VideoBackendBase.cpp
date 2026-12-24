@@ -248,7 +248,19 @@ void VideoBackendBase::PopulateBackendInfo(const WindowSystemInfo& wsi)
   // Reset backend_info so if the backend forgets to initialize something it doesn't end up using
   // a value from the previously used renderer
   g_backend_info = {};
-  ActivateBackend(Config::Get(Config::MAIN_GFX_BACKEND));
+  // Game Vault: Dolphin's own menu keeps its graphics running for the game started from it. A game set to the other
+  // graphics was started on top of them: the shader threads were still working on what that threw away, and Dolphin
+  // stood still (player's logs 12-20, Need for Speed). It plays on the running ones; the next start uses its own.
+  const std::string wanted = Config::Get(Config::MAIN_GFX_BACKEND);
+  if (g_video_backend && g_video_backend->Initialized() && g_video_backend->GetName() != wanted)
+  {
+    NOTICE_LOG_FMT(VIDEO, "Game Vault: {} is running already, {} is used from the next start", g_video_backend->GetName(),
+                   wanted);
+  }
+  else
+  {
+    ActivateBackend(wanted);
+  }
   g_backend_info.DisplayName = g_video_backend->GetDisplayName();
   g_video_backend->InitBackendInfo(wsi);
   // We validate the config after initializing the backend info, as system-specific settings
