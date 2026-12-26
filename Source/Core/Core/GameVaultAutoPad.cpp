@@ -18,9 +18,17 @@
 #include "Core/Config/MainSettings.h"
 #include "Core/Config/WiimoteSettings.h"
 #include "Core/ConfigManager.h"
+#include "Core/HW/GCPad.h"
+#include "Core/HW/GCPadEmu.h"
+#include "Core/HW/SI/SI.h"
 #include "Core/HW/SI/SI_Device.h"
 #include "Core/HW/Wiimote.h"
 #include "Core/HW/WiimoteEmu/WiimoteEmu.h"
+#include "Core/Movie.h"
+#include "Core/NetPlayProto.h"
+#include "Core/System.h"
+#include "InputCommon/ControllerEmu/Control/Control.h"
+#include "InputCommon/ControllerEmu/ControlGroup/ControlGroup.h"
 #include "InputCommon/ControllerEmu/ControllerEmu.h"
 #include "InputCommon/ControllerInterface/ControllerInterface.h"
 #include "InputCommon/InputConfig.h"
@@ -69,6 +77,59 @@ static int XboxPads()
   return std::clamp(pads, 1, 4);  // the pads may not be listed yet this early: player 1 always gets one
 }
 
+// GameCube ports 2-4 are "None" with no buttons set until the player sets them by hand, so a second controller did
+// nothing. Gives such a port the Xbox layout of its own pad and plugs it in, for this run only. A port whose pad is
+// not connected reads as unplugged (GCPad::GetInput), so a pad switched on later joins by itself.
+// Returns the ports set up, for the log.
+static std::string PlugInExtraPorts()
+{
+  auto& si = Core::System::GetInstance().GetSerialInterface();
+  std::string done;
+  for (int i = 1; i < 4; i++)
+  {
+    const auto& port = Config::GetInfoForSIDevice(i);
+    const auto type = Config::Get(port);
+    const bool off = type == SerialInterface::SIDEVICE_NONE;
+    if (!off && type != SerialInterface::SIDEVICE_GC_CONTROLLER)
+      continue;  // a GBA, bongos, keyboard...: the player's own choice
+    if (off && Config::GetActiveLayerForConfig(port) != Config::LayerType::Base)
+      continue;  // the game's own settings switch this port off
+
+    auto* pad = Pad::GetConfig()->GetController(i);
+    const bool mapped =
+        !Pad::GetGroup(i, PadGroup::Buttons)->controls[0]->control_ref->GetExpression().empty();
+    // a port that was off may still name player 1's pad: one pad would then play for both
+    const bool same_as_first =
+        pad->GetDefaultDevice() == Pad::GetConfig()->GetController(0)->GetDefaultDevice();
+    if (!mapped || (off && same_as_first))
+    {
+      pad->LoadDefaults(g_controller_interface);
+      pad->UpdateReferences(g_controller_interface);
+    }
+    if (off)
+    {
+      Config::SetCurrent(port, SerialInterface::SIDEVICE_GC_CONTROLLER);
+      si.ChangeDevice(SerialInterface::SIDEVICE_GC_CONTROLLER, i);  // a Wii title starts after the ports were made
+    }
+    done += fmt::format(" {}{}", i + 1, off ? "" : " (was on)");
+  }
+  return done;
+}
+
+void AutoPadGameCube(Core::System& system)
+{
+  if (system.IsWii() || system.IsTriforce() || NetPlay::IsNetPlayRunning() ||
+      system.GetMovie().IsMovieActive())
+    return;
+  if (File::Exists(File::GetUserPath(D_CONFIG_IDX) + "gv-autopad-off.txt"))
+  {
+    Note("off (Config/gv-autopad-off.txt)");
+    return;
+  }
+  Note(fmt::format("GameCube game, ports ready for more controllers:{} ({} pad(s) now)", PlugInExtraPorts(),
+                   XboxPads()));
+}
+
 void AutoPad(const std::string& game_id)
 {
   if (game_id.size() < 4 || game_id == "00000000")
@@ -106,12 +167,11 @@ void AutoPad(const std::string& game_id)
   {
     // GameCube controller: the Wii Remotes are switched off so no press counts twice
     for (int i = 0; i < 4; i++)
-    {
       Config::SetCurrent(Config::GetInfoForWiimoteSource(i), WiimoteSource::None);
-      if (i < pads)
-        Config::SetCurrent(Config::GetInfoForSIDevice(i), SerialInterface::SIDEVICE_GC_CONTROLLER);
-    }
+    Config::SetCurrent(Config::GetInfoForSIDevice(0), SerialInterface::SIDEVICE_GC_CONTROLLER);
     done = "GameCube controller";
+    if (!NetPlay::IsNetPlayRunning())
+      done += ", ports ready for more controllers:" + PlugInExtraPorts();
   }
   else
   {
@@ -135,6 +195,9 @@ void AutoPad(const std::string& game_id)
 namespace GameVault
 {
 void AutoPad(const std::string&)
+{
+}
+void AutoPadGameCube(Core::System&)
 {
 }
 }  // namespace GameVault

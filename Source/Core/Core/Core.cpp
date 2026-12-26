@@ -56,6 +56,7 @@
 #include "Core/DolphinAnalytics.h"
 #include "Core/FifoPlayer/FifoPlayer.h"
 #include "Core/FreeLookManager.h"
+#include "Core/GameVaultAutoPad.h"
 #include "Core/HLE/HLE.h"
 #include "Core/HW/CPU.h"
 #include "Core/HW/DSP.h"
@@ -504,6 +505,7 @@ static void EmuThread(Core::System& system, std::unique_ptr<BootParameters> boot
   Pad::LoadConfig();
   Pad::LoadGBAConfig();
   Keyboard::LoadConfig();
+  GameVault::AutoPadGameCube(system);  // Game Vault: players 2-4
 
   BootSessionData boot_session_data = std::move(boot->boot_session_data);
   const std::optional<std::string>& savestate_path = boot_session_data.GetSavestatePath();

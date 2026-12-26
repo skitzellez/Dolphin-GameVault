@@ -41,6 +41,8 @@
 #include "Core/CoreTiming.h"
 #include "Core/HW/EXI/EXI.h"
 #include "Core/HW/EXI/EXI_Device.h"
+#include "Core/HW/SI/SI.h"
+#include "Core/System.h"
 #include "Core/HW/SI/SI_Device.h"
 #include "Core/HW/GCPad.h"
 #include "Core/HW/Wiimote.h"
@@ -1183,6 +1185,11 @@ void CreateGCPort(int index, std::vector<std::string> devices)
             Config::SetBaseOrCurrent(Config::GetInfoForSIDevice(index),
                                      SerialInterface::SIDevices::SIDEVICE_GC_CONTROLLER);
           }
+
+          // Game Vault: a running game sees the change at once (it was only read at the next start)
+          if (!NetPlay::IsNetPlayRunning())
+            Core::System::GetInstance().GetSerialInterface().ChangeDevice(
+                Config::Get(Config::GetInfoForSIDevice(index)), index);
 
           controller->UpdateReferences(g_controller_interface);
           Pad::GetConfig()->SaveConfig();
